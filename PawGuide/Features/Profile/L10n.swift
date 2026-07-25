@@ -153,6 +153,11 @@ enum L10n {
         "prof.ringOn": ["en": "Hold the ring button & speak to Mira", "zh": "按住戒指按键即可与 Mira 对话"],
         "prof.connected": ["en": "Connected", "zh": "已连接"],
         "prof.offline": ["en": "Offline", "zh": "未连接"],
+        "prof.headphones": ["en": "Headphones", "zh": "耳机"],
+        "prof.headOn": ["en": "Mira's voice plays through your headphones", "zh": "Mira 的语音通过你的耳机播放"],
+        "prof.headOff": ["en": "Add headphones to hear Mira privately", "zh": "添加耳机即可私密收听 Mira"],
+        "prof.output": ["en": "Audio output", "zh": "音频输出"],
+        "prof.outputHint": ["en": "Choose where Mira speaks: headphones, the speaker on Mira, or this phone. Pair new headphones in iOS Settings → Bluetooth.", "zh": "选择 Mira 的发声位置：耳机、Mira 背上的音箱或手机。新耳机请在 iOS 设置 → 蓝牙中配对。"],
         "prof.addDetails": ["en": "Add your details below", "zh": "请在下方填写你的信息"],
     ]
 }

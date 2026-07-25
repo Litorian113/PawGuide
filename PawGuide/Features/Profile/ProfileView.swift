@@ -45,7 +45,19 @@ struct ProfileView: View {
                             isConnected: appState.ring.state == .connected,
                             trailing: appState.ring.batteryPercent.map { "\($0)%" }
                         )
+
+                        deviceRow(
+                            icon: "headphones",
+                            name: appState.devices.headphonesName ?? tr("prof.headphones"),
+                            detail: appState.devices.isHeadphonesConnected
+                                ? tr("prof.headOn")
+                                : tr("prof.headOff"),
+                            isConnected: appState.devices.isHeadphonesConnected,
+                            trailing: nil
+                        )
                     }
+
+                    audioOutputCard
 
                     SectionLabel(tr("prof.account"))
                     VStack(alignment: .leading, spacing: 14) {
@@ -97,6 +109,33 @@ struct ProfileView: View {
                 appState.devices.refresh()
             }
         }
+    }
+
+    /// Native output picker: tap to route Mira's voice to headphones,
+    /// the speaker box, or the phone.
+    private var audioOutputCard: some View {
+        HStack(spacing: 14) {
+            Image(systemName: "airplayaudio")
+                .font(.title3)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 40, height: 40)
+                .background(Color.accentColor.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tr("prof.output"))
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                Text(tr("prof.outputHint"))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 8)
+
+            AudioRoutePicker()
+                .frame(width: 44, height: 44)
+        }
+        .card(padding: 14)
     }
 
     private var identityCard: some View {
