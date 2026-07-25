@@ -104,7 +104,6 @@ struct ProfileView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle(tr("prof.title"))
-            .toolbarBackground(.visible, for: .tabBar)
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
                 appState.devices.refresh()

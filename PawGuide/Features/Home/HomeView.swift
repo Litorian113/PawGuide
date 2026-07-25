@@ -45,7 +45,6 @@ struct HomeView: View {
                 ctaBar
             }
             .toolbar(.hidden, for: .navigationBar)
-            .toolbarBackground(.visible, for: .tabBar)
             .navigationDestination(for: BookingStep.self) { step in
                 BookingStepView(step: step, draft: draft, path: $path)
                     .toolbar(.hidden, for: .tabBar)
@@ -62,10 +61,6 @@ struct HomeView: View {
                 .scaledToFill()
                 .frame(width: 40, height: 40)
                 .clipShape(RoundedRectangle(cornerRadius: 12))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.accentColor.opacity(0.7), lineWidth: 1.5)
-                )
 
             Spacer()
 
@@ -122,19 +117,21 @@ struct HomeView: View {
         } else {
             // Render floating over a soft elliptical ground shadow,
             // like the product shots in the reference design.
+            // Renders are trimmed to ~2% bottom margin, so the paws sit
+            // right above the frame edge and the shadow hugs them.
             ZStack(alignment: .bottom) {
                 Ellipse()
                     .fill(Color.black.opacity(0.38))
-                    .frame(width: 250, height: 32)
-                    .blur(radius: 14)
-                    .offset(y: -12)
+                    .frame(width: 250, height: 30)
+                    .blur(radius: 13)
+                    .offset(y: 2)
 
                 Image(asset)
                     .resizable()
                     .scaledToFit()
-                    .shadow(color: .black.opacity(0.18), radius: 24, y: 18)
+                    .shadow(color: .black.opacity(0.15), radius: 22, y: 14)
                     .padding(.horizontal, 8)
-                    .padding(.bottom, 10)
+                    .padding(.bottom, 12)
             }
         }
     }
