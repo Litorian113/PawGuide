@@ -102,8 +102,11 @@ struct ProfileView: View {
                 }
                 .padding()
             }
-            .background(Color(.systemGroupedBackground))
+            .background(PawTheme.backdrop.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            .tint(Color("AccentColor"))
             .navigationTitle(tr("prof.title"))
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
                 appState.devices.refresh()

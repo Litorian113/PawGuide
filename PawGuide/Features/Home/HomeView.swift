@@ -117,22 +117,25 @@ struct HomeView: View {
         } else {
             // Render floating over a soft elliptical ground shadow,
             // like the product shots in the reference design.
-            // Renders are trimmed to ~2% bottom margin, so the paws sit
-            // right above the frame edge and the shadow hugs them.
+            // Renders are trimmed to ~2% bottom margin; bottom-aligning the
+            // stack keeps the paw line identical on all three slides, with
+            // a slightly angled contact shadow matching the dog's stance.
             ZStack(alignment: .bottom) {
                 Ellipse()
-                    .fill(Color.black.opacity(0.38))
-                    .frame(width: 250, height: 30)
-                    .blur(radius: 13)
-                    .offset(y: 2)
+                    .fill(Color.black.opacity(0.34))
+                    .frame(width: 260, height: 24)
+                    .blur(radius: 10)
+                    .rotationEffect(.degrees(-7))
+                    .offset(y: -2)
 
                 Image(asset)
                     .resizable()
                     .scaledToFit()
-                    .shadow(color: .black.opacity(0.15), radius: 22, y: 14)
+                    .shadow(color: .black.opacity(0.12), radius: 20, y: 12)
                     .padding(.horizontal, 8)
-                    .padding(.bottom, 12)
+                    .padding(.bottom, 6)
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
         }
     }
 

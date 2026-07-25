@@ -31,8 +31,12 @@ struct ChatView: View {
                     notConnectedContent
                 }
             }
+            .background(PawTheme.backdrop.ignoresSafeArea())
+            .environment(\.colorScheme, .dark)
+            .tint(Color("AccentColor"))
             .navigationTitle("Mira")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarColorScheme(.dark, for: .navigationBar)
             .toolbar {
                 if appState.isConnected {
                     ToolbarItem(placement: .topBarLeading) {
@@ -75,19 +79,13 @@ struct ChatView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
 
-                VStack(spacing: 12) {
-                    PrimaryButton(title: tr("chat.scanCTA"), systemImage: "qrcode.viewfinder") {
-                        appState.selectedTab = .scan
-                    }
-                    SecondaryButton(title: tr("chat.demoCTA"), systemImage: "wand.and.stars") {
-                        appState.connect(to: .mira)
-                    }
+                PrimaryButton(title: tr("chat.scanCTA"), systemImage: "qrcode.viewfinder") {
+                    appState.selectedTab = .scan
                 }
                 .padding(.horizontal)
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
     }
 
     // MARK: - Chat

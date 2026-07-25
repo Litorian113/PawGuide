@@ -57,9 +57,11 @@ struct ScannerView: View {
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
+        .background(PawTheme.backdrop.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .navigationTitle(tr("scan.connectedNav"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {
@@ -104,13 +106,6 @@ struct ScannerView: View {
                     .padding(.top, 20)
 
                 Spacer()
-
-                SecondaryButton(title: tr("scan.demo"), systemImage: "wand.and.stars") {
-                    handleCode("https://pawguide.app/mira/mira-01")
-                }
-                .tint(.white)
-                .padding(.horizontal, 40)
-                .padding(.bottom, 16)
             }
         }
         .navigationTitle(tr("scan.title"))
