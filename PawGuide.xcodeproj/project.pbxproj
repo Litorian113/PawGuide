@@ -254,18 +254,19 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = R3Q58R4888;
 				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"FLOATING_POINT=1",
 					"USE_KISS_FFT=1",
 					"EXPORT=",
 				);
-				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/PawGuide/Services/Ring/Speex/include",
 				);
-				INFOPLIST_FILE = Info.plist;
+				SWIFT_OBJC_BRIDGING_HEADER = "PawGuide/Services/Ring/BridgingHeader.h";
 				INFOPLIST_KEY_NSCameraUsageDescription = "PawGuide uses the camera to scan the QR code on Mira and connect to her.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PawGuide uses the microphone so you can tell Mira where you want to go.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "PawGuide turns your voice into a destination for Mira to guide you to.";
@@ -283,7 +284,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.pawguide.PawGuide;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = PawGuide/Services/Ring/BridgingHeader.h;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};
@@ -299,18 +299,19 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				DEVELOPMENT_TEAM = R3Q58R4888;
 				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"$(inherited)",
 					"FLOATING_POINT=1",
 					"USE_KISS_FFT=1",
 					"EXPORT=",
 				);
-				GENERATE_INFOPLIST_FILE = YES;
 				HEADER_SEARCH_PATHS = (
 					"$(inherited)",
 					"$(SRCROOT)/PawGuide/Services/Ring/Speex/include",
 				);
-				INFOPLIST_FILE = Info.plist;
+				SWIFT_OBJC_BRIDGING_HEADER = "PawGuide/Services/Ring/BridgingHeader.h";
 				INFOPLIST_KEY_NSCameraUsageDescription = "PawGuide uses the camera to scan the QR code on Mira and connect to her.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PawGuide uses the microphone so you can tell Mira where you want to go.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "PawGuide turns your voice into a destination for Mira to guide you to.";
@@ -328,7 +329,6 @@
 				PRODUCT_BUNDLE_IDENTIFIER = app.pawguide.PawGuide;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = PawGuide/Services/Ring/BridgingHeader.h;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
 			};

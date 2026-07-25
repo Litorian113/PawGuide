@@ -38,7 +38,6 @@ final class RingSessionService: NSObject {
 
     private weak var appState: AppState?
     private let voice = VoiceOutputService()
-    private let sounds = IndicatorSoundService()
 
     private var central: CBCentralManager!
     private var peripheral: CBPeripheral?
@@ -228,7 +227,6 @@ final class RingSessionService: NSObject {
     private func processClip(_ clip: Data) {
         guard !isProcessingClip else { return }
         isProcessingClip = true
-        sounds.play(.received) // "got your recording, working on it"
         let locale = UserStore.shared.language == .zh ? "zh-CN" : "en-US"
 
         Task {
@@ -240,7 +238,6 @@ final class RingSessionService: NSObject {
 
                 let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty else {
-                    self.sounds.play(.error)
                     self.voice.speak(UserStore.shared.language == .zh
                         ? "没听清，请再按住戒指说一次。"
                         : "I didn't catch that — please hold the ring and try again.")
@@ -248,7 +245,6 @@ final class RingSessionService: NSObject {
                 }
                 await self.respond(to: trimmed)
             } catch {
-                self.sounds.play(.error)
                 print("RingSession: clip processing failed — \(error.localizedDescription)")
             }
         }
@@ -264,7 +260,6 @@ final class RingSessionService: NSObject {
 
         var replyText: String
         var destination: Destination?
-        var failed = false
 
         if MiraBrainService.isConfigured {
             do {
@@ -274,7 +269,6 @@ final class RingSessionService: NSObject {
                     destination = Destination.samples.first { $0.id == reply.destinationID }
                 }
             } catch {
-                failed = true
                 replyText = UserStore.shared.language == .zh
                     ? "我的天线有点打结了，请再说一次。"
                     : "My antenna got tangled for a second — could you say that again?"
@@ -291,7 +285,6 @@ final class RingSessionService: NSObject {
         }
 
         history.append(MiraTurn(role: "assistant", text: replyText))
-        sounds.play(failed ? .error : .success)
         voice.speak(replyText)
 
         if let destination, let appState {
@@ -447,7 +440,6 @@ extension RingSessionService: CBCentralManagerDelegate, CBPeripheralDelegate {
         if rxChar != nil {
             state = .connected
             print("RingSession: connected to ring")
-            sounds.play(.connected)
             send(command: RingProtocol.Command.systemInfoRequest.rawValue)
             startInfoPolling()
             scheduleConnectionGreeting()
