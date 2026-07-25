@@ -32,6 +32,15 @@ final class AppState {
         bookings.removeAll { $0.id == booking.id }
     }
 
+    // MARK: - Deep links
+
+    /// Handles pawguide://mira/<robot-id> (and https://pawguide.app/mira/<robot-id>)
+    /// from QR codes scanned with the system camera: connect and open the chat.
+    func handleDeepLink(_ url: URL) {
+        guard let robot = Robot.from(qrCode: url.absoluteString) else { return }
+        connect(to: robot)
+    }
+
     // MARK: - Robot connection
 
     func connect(to robot: Robot) {

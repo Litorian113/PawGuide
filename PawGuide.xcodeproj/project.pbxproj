@@ -255,6 +255,7 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "PawGuide uses the camera to scan the QR code on Mira and connect to her.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PawGuide uses the microphone so you can tell Mira where you want to go.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "PawGuide turns your voice into a destination for Mira to guide you to.";
@@ -288,6 +289,7 @@
 				DEVELOPMENT_ASSET_PATHS = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_NSCameraUsageDescription = "PawGuide uses the camera to scan the QR code on Mira and connect to her.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PawGuide uses the microphone so you can tell Mira where you want to go.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "PawGuide turns your voice into a destination for Mira to guide you to.";
