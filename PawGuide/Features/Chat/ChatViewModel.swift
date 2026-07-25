@@ -55,8 +55,9 @@ final class ChatViewModel {
         let greeting = UserStore.shared.language == .zh
             ? "你好，我是Mira，你的PawGuide机器狗！汪！今天想去哪里？"
             : MiraPersonality.greeting
+        // UI only — the Claude API requires the first history turn to be
+        // from the user, so the greeting never enters the API history.
         messages.append(ChatMessage(role: .mira, text: greeting))
-        history.append(MiraTurn(role: "assistant", text: greeting))
     }
 
     func reset() {

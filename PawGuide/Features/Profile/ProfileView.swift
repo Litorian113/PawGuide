@@ -39,9 +39,11 @@ struct ProfileView: View {
                         deviceRow(
                             icon: "circle.circle",
                             name: "Zilo Ring",
-                            detail: tr("prof.ring"),
-                            isConnected: false,
-                            trailing: nil
+                            detail: appState.ring.state == .connected
+                                ? tr("prof.ringOn")
+                                : tr("prof.ring"),
+                            isConnected: appState.ring.state == .connected,
+                            trailing: appState.ring.batteryPercent.map { "\($0)%" }
                         )
                     }
 

@@ -15,10 +15,15 @@ final class AppState {
 
     let user = UserStore.shared
     let devices = DeviceMonitorService()
+    let ring = RingSessionService()
 
     var bookings: [Booking] = []
     var connectedRobot: Robot?
     var guidance: GuidanceSession?
+
+    init() {
+        ring.attach(self)
+    }
 
     var upcomingBooking: Booking? {
         bookings.sorted { $0.date < $1.date }.first

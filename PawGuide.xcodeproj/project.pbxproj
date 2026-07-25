@@ -256,6 +256,17 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"FLOATING_POINT=1",
+					"USE_KISS_FFT=1",
+					"EXPORT=",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/PawGuide/Services/Ring/Speex/include",
+				);
+				SWIFT_OBJC_BRIDGING_HEADER = "PawGuide/Services/Ring/BridgingHeader.h";
 				INFOPLIST_KEY_NSCameraUsageDescription = "PawGuide uses the camera to scan the QR code on Mira and connect to her.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PawGuide uses the microphone so you can tell Mira where you want to go.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "PawGuide turns your voice into a destination for Mira to guide you to.";
@@ -290,6 +301,17 @@
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"FLOATING_POINT=1",
+					"USE_KISS_FFT=1",
+					"EXPORT=",
+				);
+				HEADER_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(SRCROOT)/PawGuide/Services/Ring/Speex/include",
+				);
+				SWIFT_OBJC_BRIDGING_HEADER = "PawGuide/Services/Ring/BridgingHeader.h";
 				INFOPLIST_KEY_NSCameraUsageDescription = "PawGuide uses the camera to scan the QR code on Mira and connect to her.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "PawGuide uses the microphone so you can tell Mira where you want to go.";
 				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "PawGuide turns your voice into a destination for Mira to guide you to.";
