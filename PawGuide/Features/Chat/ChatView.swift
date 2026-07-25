@@ -135,7 +135,10 @@ struct ChatView: View {
             viewModel.onMiraSpeech = { [weak voice] text in
                 voice?.speak(text)
             }
-            viewModel.greet(robot: robot)
+            // Speak the greeting through the Bluetooth speaker on first connect.
+            if let greeting = viewModel.greet(robot: robot) {
+                voice.speak(greeting)
+            }
         }
         .onChange(of: speech.transcript) { _, transcript in
             if !transcript.isEmpty {

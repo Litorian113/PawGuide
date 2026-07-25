@@ -50,14 +50,18 @@ final class ChatViewModel {
         }
     }
 
-    func greet(robot: Robot) {
-        guard messages.isEmpty else { return }
+    /// Adds the greeting once and returns it so the view can speak it
+    /// aloud (through the Bluetooth speaker). Returns nil on re-appear.
+    @discardableResult
+    func greet(robot: Robot) -> String? {
+        guard messages.isEmpty else { return nil }
         let greeting = UserStore.shared.language == .zh
             ? "你好，我是Mira，你的PawGuide机器狗！汪！今天想去哪里？"
-            : MiraPersonality.greeting
+            : "Hi there! I'm Mira, your PawGuide robot dog. Woof! Where would you like to go today?"
         // UI only — the Claude API requires the first history turn to be
         // from the user, so the greeting never enters the API history.
         messages.append(ChatMessage(role: .mira, text: greeting))
+        return greeting
     }
 
     func reset() {

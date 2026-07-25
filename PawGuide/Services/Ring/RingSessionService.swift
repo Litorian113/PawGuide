@@ -27,6 +27,11 @@ final class RingSessionService: NSObject {
     var batteryPercent: Int?
     var firmware = ""
     var isProcessingClip = false
+    var isCharging = false
+
+    /// Greet only once per "taken off the charger" event.
+    private var didGreetSinceUnplug = false
+    private var infoPollTimer: Timer?
 
     private weak var appState: AppState?
     private let voice = VoiceOutputService()
@@ -79,6 +84,9 @@ final class RingSessionService: NSObject {
             answerTimeSync(packet.body)
         case .audioDataFrame:
             handleAudioFrame(packet.body)
+        case .keyDoublePress:
+            // Second greeting trigger: double-click the ring.
+            triggerGreeting()
         default:
             break
         }
@@ -100,6 +108,48 @@ final class RingSessionService: NSObject {
         cursor += 4 + 4 + 4 // system_time, storage_total, storage_available
         guard body.count >= cursor + 3 else { return }
         batteryPercent = Int(body.readBigEndianU16(at: cursor))
+
+        // Charging-state transition: taking the ring off its charger is
+        // the "traveler picked up the ring" moment → Mira greets them
+        // through the speaker on the dog.
+        let charging = body[body.index(body.startIndex, offsetBy: cursor + 2)] == 1
+        if isCharging && !charging && !didGreetSinceUnplug {
+            didGreetSinceUnplug = true
+            triggerGreeting()
+        }
+        if charging {
+            didGreetSinceUnplug = false
+        }
+        isCharging = charging
+    }
+
+    // MARK: - Greeting trigger
+
+    /// Spoken greeting from the dog — fired when the ring leaves its
+    /// charger or on a double-click. Never enters the chat UI.
+    private func triggerGreeting() {
+        guard !isProcessingClip else { return }
+        let greeting = UserStore.shared.language == .zh
+            ? "你好，我是Mira，你的机场向导犬！按住戒指按键告诉我你想去哪里。"
+            : "Hi, I'm Mira, your airport guide dog! Woof! Hold the ring button and tell me where you'd like to go."
+        voice.speak(greeting)
+    }
+
+    /// Poll system info while connected so we see charging transitions
+    /// and keep the battery reading fresh (every 5 seconds).
+    private func startInfoPolling() {
+        infoPollTimer?.invalidate()
+        infoPollTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.state == .connected else { return }
+                self.send(command: RingProtocol.Command.systemInfoRequest.rawValue)
+            }
+        }
+    }
+
+    private func stopInfoPolling() {
+        infoPollTimer?.invalidate()
+        infoPollTimer = nil
     }
 
     private func answerTimeSync(_ body: Data) {
@@ -329,10 +379,12 @@ extension RingSessionService: CBCentralManagerDelegate, CBPeripheralDelegate {
         error: Error?
     ) {
         batteryPercent = nil
+        isCharging = false
         rxChar = nil
         stream.reset()
         clipFileIndex = nil
         clipBuffer.removeAll()
+        stopInfoPolling()
         if central.state == .poweredOn { startScan() }
     }
 
@@ -364,6 +416,7 @@ extension RingSessionService: CBCentralManagerDelegate, CBPeripheralDelegate {
         if rxChar != nil {
             state = .connected
             send(command: RingProtocol.Command.systemInfoRequest.rawValue)
+            startInfoPolling()
         }
     }
 

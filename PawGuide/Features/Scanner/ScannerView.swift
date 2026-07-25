@@ -4,24 +4,16 @@ import AVFoundation
 struct ScannerView: View {
     @Environment(AppState.self) private var appState
     @State private var cameraAuthorized: Bool?
-    @State private var detectedRobot: Robot?
     @State private var invalidCode = false
 
     var body: some View {
         NavigationStack {
             Group {
-                if appState.isConnected && detectedRobot == nil {
+                if appState.isConnected {
                     alreadyConnectedContent
                 } else {
                     scannerContent
                 }
-            }
-            .navigationDestination(item: $detectedRobot) { robot in
-                ConnectionView(robot: robot) {
-                    detectedRobot = nil
-                    appState.selectedTab = .chat
-                }
-                .toolbar(.hidden, for: .tabBar)
             }
         }
     }
@@ -124,6 +116,8 @@ struct ScannerView: View {
         .navigationTitle(tr("scan.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbarBackground(.visible, for: .navigationBar)
+        .toolbarBackground(.visible, for: .tabBar)
         .task {
             await requestCameraAccess()
         }
@@ -164,13 +158,15 @@ struct ScannerView: View {
         }
     }
 
+    /// Valid Mira code → connect immediately and jump straight into the
+    /// chat, where the greeting is shown and spoken. No interstitial screen.
     private func handleCode(_ code: String) {
-        guard detectedRobot == nil else { return }
+        guard !appState.isConnected else { return }
 
         if let robot = Robot.from(qrCode: code) {
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             invalidCode = false
-            detectedRobot = robot
+            appState.connect(to: robot)
         } else {
             UINotificationFeedbackGenerator().notificationOccurred(.error)
             withAnimation { invalidCode = true }
