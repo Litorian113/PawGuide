@@ -1,0 +1,187 @@
+import SwiftUI
+
+/// Fourth tab: account management + connected devices (Mira robot,
+/// the MINISO Bluetooth speaker on her back, and the Zilo ring).
+struct ProfileView: View {
+    @Environment(AppState.self) private var appState
+    @State private var savedFlash = false
+    @FocusState private var fieldFocused: Bool
+
+    var body: some View {
+        @Bindable var user = appState.user
+
+        NavigationStack {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 22) {
+                    identityCard
+
+                    SectionLabel("Connected devices")
+                    VStack(spacing: 10) {
+                        deviceRow(
+                            icon: "pawprint.fill",
+                            name: appState.connectedRobot.map { "\($0.name) · \($0.id)" } ?? "Mira",
+                            detail: appState.connectedRobot.map { "\($0.terminal) · \($0.currentLocation)" }
+                                ?? "Scan a Mira at the airport to connect",
+                            isConnected: appState.isConnected,
+                            trailing: appState.connectedRobot.map { "\($0.batteryLevel)%" }
+                        )
+
+                        deviceRow(
+                            icon: "hifispeaker.fill",
+                            name: appState.devices.bluetoothSpeakerName ?? "MINISO-BT2602",
+                            detail: appState.devices.isSpeakerConnected
+                                ? "Speaker on Mira's back — voice output active"
+                                : "Pair in iOS Settings → Bluetooth",
+                            isConnected: appState.devices.isSpeakerConnected,
+                            trailing: nil
+                        )
+
+                        deviceRow(
+                            icon: "circle.circle",
+                            name: "Zilo Ring",
+                            detail: "Voice ring — coming soon",
+                            isConnected: false,
+                            trailing: nil
+                        )
+                    }
+
+                    SectionLabel("Account")
+                    VStack(alignment: .leading, spacing: 14) {
+                        fieldRow(label: "First name", text: $user.firstName)
+                        Divider()
+                        fieldRow(label: "Last name", text: $user.lastName)
+                        Divider()
+                        fieldRow(label: "Email", text: $user.email, keyboard: .emailAddress)
+
+                        PrimaryButton(
+                            title: savedFlash ? "Saved ✓" : "Save",
+                            systemImage: savedFlash ? nil : "checkmark"
+                        ) {
+                            user.persist()
+                            fieldFocused = false
+                            savedFlash = true
+                            Task {
+                                try? await Task.sleep(for: .seconds(1.5))
+                                savedFlash = false
+                            }
+                        }
+                    }
+                    .card()
+
+                    SectionLabel("Language")
+                    VStack(alignment: .leading, spacing: 10) {
+                        Picker("Language", selection: $user.language) {
+                            ForEach(AppLanguage.allCases) { language in
+                                Text(language.displayName).tag(language)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                        .onChange(of: user.language) { _, _ in
+                            user.persist()
+                        }
+
+                        Text("Mira automatically answers in the language you speak — English or 中文.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    .card()
+                }
+                .padding()
+            }
+            .background(Color(.systemGroupedBackground))
+            .navigationTitle("Profile")
+            .scrollDismissesKeyboard(.interactively)
+            .onAppear {
+                appState.devices.refresh()
+            }
+        }
+    }
+
+    private var identityCard: some View {
+        HStack(spacing: 16) {
+            Text(appState.user.initials)
+                .font(.title2.bold())
+                .foregroundStyle(.white)
+                .frame(width: 68, height: 68)
+                .background(LinearGradient.paw, in: Circle())
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(appState.user.fullName)
+                    .font(.headline)
+                Text(appState.user.email.isEmpty ? "Add your details below" : appState.user.email)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            Spacer()
+        }
+        .card()
+    }
+
+    private func deviceRow(
+        icon: String,
+        name: String,
+        detail: String,
+        isConnected: Bool,
+        trailing: String?
+    ) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.title3)
+                .foregroundStyle(isConnected ? Color.accentColor : .secondary)
+                .frame(width: 40, height: 40)
+                .background(
+                    (isConnected ? Color.accentColor : Color.secondary).opacity(0.12),
+                    in: RoundedRectangle(cornerRadius: 12)
+                )
+
+            VStack(alignment: .leading, spacing: 3) {
+                Text(name)
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                Text(detail)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            Spacer(minLength: 8)
+
+            if let trailing {
+                Text(trailing)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+
+            HStack(spacing: 5) {
+                Circle()
+                    .fill(isConnected ? .green : Color(.systemGray3))
+                    .frame(width: 8, height: 8)
+                Text(isConnected ? "Connected" : "Offline")
+                    .font(.caption2)
+                    .foregroundStyle(isConnected ? .green : .secondary)
+            }
+        }
+        .card(padding: 14)
+    }
+
+    private func fieldRow(
+        label: String,
+        text: Binding<String>,
+        keyboard: UIKeyboardType = .default
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(label)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            TextField(label, text: text)
+                .keyboardType(keyboard)
+                .textInputAutocapitalization(keyboard == .emailAddress ? .never : .words)
+                .autocorrectionDisabled()
+                .focused($fieldFocused)
+        }
+    }
+}
+
+#Preview {
+    ProfileView()
+        .environment(AppState())
+}

@@ -49,7 +49,7 @@ final class VoiceOutputService {
             "model": "gpt-4o-mini-tts",
             "voice": "nova",
             "input": text,
-            "instructions": "Speak as Mira, a cute, upbeat, friendly robot dog helping travelers at an airport. Warm, bouncy, a little playful, clearly understandable.",
+            "instructions": "Speak as Mira, a cute, upbeat, friendly robot dog helping travelers at an airport. Warm, bouncy, a little playful, clearly understandable. Speak in the language of the input text (English or Mandarin Chinese).",
             "response_format": "mp3",
         ]
 
@@ -76,15 +76,18 @@ final class VoiceOutputService {
     private func speakWithSystemVoice(_ text: String) {
         let utterance = AVSpeechUtterance(string: text)
         utterance.pitchMultiplier = 1.3
-        utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
+        let isChinese = text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+        utterance.voice = AVSpeechSynthesisVoice(language: isChinese ? "zh-CN" : "en-US")
         synthesizer.speak(utterance)
     }
 
     private func activateAudioSession() {
+        // .playback routes to a connected Bluetooth speaker (the box on
+        // Mira's back) automatically; falls back to the phone speaker.
         try? AVAudioSession.sharedInstance().setCategory(
-            .playAndRecord,
-            mode: .default,
-            options: [.defaultToSpeaker, .duckOthers]
+            .playback,
+            mode: .spokenAudio,
+            options: [.duckOthers]
         )
         try? AVAudioSession.sharedInstance().setActive(true)
     }

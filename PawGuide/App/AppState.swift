@@ -8,9 +8,13 @@ final class AppState {
         case home
         case chat
         case scan
+        case profile
     }
 
     var selectedTab: Tab = .home
+
+    let user = UserStore()
+    let devices = DeviceMonitorService()
 
     var bookings: [Booking] = []
     var connectedRobot: Robot?

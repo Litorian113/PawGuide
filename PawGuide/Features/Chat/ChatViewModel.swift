@@ -90,25 +90,26 @@ final class ChatViewModel {
     }
 
     private func localReply(to text: String) -> ChatMessage {
+        let isChinese = text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+
         if let destination = Destination.match(in: text) {
-            return ChatMessage(
-                role: .mira,
-                text: "I can guide you to \(destination.name).\n\nEstimated walking time: \(destination.walkingMinutes) minutes (\(destination.distanceMeters) m). Ready when you are!",
-                action: .startGuidance(destination)
-            )
+            let reply = isChinese
+                ? "我可以带你去 \(destination.name)。\n\n步行大约 \(destination.walkingMinutes) 分钟（\(destination.distanceMeters) 米）。准备好就出发！"
+                : "I can guide you to \(destination.name).\n\nEstimated walking time: \(destination.walkingMinutes) minutes (\(destination.distanceMeters) m). Ready when you are!"
+            return ChatMessage(role: .mira, text: reply, action: .startGuidance(destination))
         }
 
         let lower = text.lowercased()
-        if lower.contains("hello") || lower.contains("hi") || lower.contains("hey") {
-            return ChatMessage(
-                role: .mira,
-                text: "Hello! Tell me where you need to go — for example \"Take me to check-in\" or \"I need to go to Gate A12\"."
-            )
+        if lower.contains("hello") || lower.contains("hi") || lower.contains("hey") || lower.contains("你好") {
+            let reply = isChinese
+                ? "你好！告诉我你想去哪里——比如「带我去值机」或「我要去A12登机口」。"
+                : "Hello! Tell me where you need to go — for example \"Take me to check-in\" or \"I need to go to Gate A12\"."
+            return ChatMessage(role: .mira, text: reply)
         }
 
-        return ChatMessage(
-            role: .mira,
-            text: "I'm not sure where that is yet. 🐶\n\nTry something like:\n• \"Take me to check-in\"\n• \"Guide me to security\"\n• \"Where is the nearest restroom?\"\n\nOr pick a destination below."
-        )
+        let fallback = isChinese
+            ? "我还不知道那是哪里。🐶\n\n可以试试：\n• 「带我去值机」\n• 「带我去安检」\n• 「最近的洗手间在哪？」\n\n或者在下方选择一个目的地。"
+            : "I'm not sure where that is yet. 🐶\n\nTry something like:\n• \"Take me to check-in\"\n• \"Guide me to security\"\n• \"Where is the nearest restroom?\"\n\nOr pick a destination below."
+        return ChatMessage(role: .mira, text: fallback)
     }
 }

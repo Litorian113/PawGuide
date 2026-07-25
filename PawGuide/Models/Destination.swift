@@ -72,19 +72,19 @@ extension Destination {
         let lower = text.lowercased()
 
         let keywordMap: [(keywords: [String], id: String)] = [
-            (["check-in", "check in", "checkin"], "checkin"),
-            (["baggage", "luggage", "bag drop"], "baggage"),
-            (["security"], "security"),
-            (["passport", "immigration", "border"], "passport"),
-            (["gate", "a12", "boarding"], "gate"),
-            (["information", "help desk", "info desk"], "information"),
-            (["restroom", "toilet", "bathroom", "washroom", "wc"], "restroom"),
-            (["lounge"], "lounge"),
-            (["restaurant", "food", "eat", "hungry", "coffee"], "restaurant"),
-            (["exit", "leave", "way out"], "exit"),
-            (["train"], "train"),
-            (["metro", "subway"], "metro"),
-            (["taxi", "cab"], "taxi"),
+            (["check-in", "check in", "checkin", "值机", "办理登机"], "checkin"),
+            (["baggage", "luggage", "bag drop", "行李"], "baggage"),
+            (["security", "安检"], "security"),
+            (["passport", "immigration", "border", "护照", "边检", "出入境"], "passport"),
+            (["gate", "a12", "boarding", "登机口", "登机"], "gate"),
+            (["information", "help desk", "info desk", "问询", "咨询"], "information"),
+            (["restroom", "toilet", "bathroom", "washroom", "wc", "洗手间", "厕所", "卫生间"], "restroom"),
+            (["lounge", "休息室", "贵宾厅"], "lounge"),
+            (["restaurant", "food", "eat", "hungry", "coffee", "餐厅", "吃饭", "咖啡", "美食"], "restaurant"),
+            (["exit", "leave", "way out", "出口", "离开"], "exit"),
+            (["train", "火车", "高铁"], "train"),
+            (["metro", "subway", "地铁"], "metro"),
+            (["taxi", "cab", "出租车", "打车"], "taxi"),
         ]
 
         for entry in keywordMap where entry.keywords.contains(where: lower.contains) {

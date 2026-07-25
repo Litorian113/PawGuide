@@ -24,6 +24,12 @@ struct RootView: View {
                     Label("Scan", systemImage: "qrcode.viewfinder")
                 }
                 .tag(AppState.Tab.scan)
+
+            ProfileView()
+                .tabItem {
+                    Label("Profile", systemImage: "person.crop.circle")
+                }
+                .tag(AppState.Tab.profile)
         }
         .fullScreenCover(item: $appState.guidance) { session in
             GuidanceView(session: session)
