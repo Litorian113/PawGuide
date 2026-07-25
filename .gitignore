@@ -1,0 +1,17 @@
+# Xcode
+build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.xcscmblueprint
+*.xccheckout
+
+# Secrets — stays local; copy MiraConfig.template.swift into place on fresh clones
+PawGuide/Services/MiraBrain/MiraConfig.swift
+
+# macOS
+.DS_Store
+
+# Swift Package Manager
+.build/
+.swiftpm/

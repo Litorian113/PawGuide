@@ -1,0 +1,114 @@
+import Foundation
+import Observation
+
+struct ChatMessage: Identifiable, Equatable {
+    enum Role {
+        case user
+        case mira
+    }
+
+    enum Action: Equatable {
+        case startGuidance(Destination)
+    }
+
+    let id = UUID()
+    let role: Role
+    let text: String
+    var action: Action?
+}
+
+/// Mira's chat: uses the live Claude-powered brain (ported from the
+/// K9-PO-Identidy project) when an API key is configured, and falls back
+/// to a local keyword matcher for a fully offline demo.
+@MainActor
+@Observable
+final class ChatViewModel {
+    var messages: [ChatMessage] = []
+    var isThinking = false
+
+    var usesLiveBrain: Bool { MiraBrainService.isConfigured }
+
+    /// Called with Mira's reply text so the view can speak it aloud.
+    var onMiraSpeech: ((String) -> Void)?
+
+    private var history: [MiraTurn] = []
+
+    func sendUserMessage(_ text: String, missionStatus: String) {
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty, !isThinking else { return }
+
+        messages.append(ChatMessage(role: .user, text: trimmed))
+        history.append(MiraTurn(role: "user", text: trimmed))
+        isThinking = true
+
+        Task {
+            let reply = await self.generateReply(to: trimmed, missionStatus: missionStatus)
+            self.history.append(MiraTurn(role: "assistant", text: reply.text))
+            self.messages.append(reply)
+            self.isThinking = false
+            self.onMiraSpeech?(reply.text)
+        }
+    }
+
+    func greet(robot: Robot) {
+        guard messages.isEmpty else { return }
+        let greeting = MiraPersonality.greeting
+        messages.append(ChatMessage(role: .mira, text: greeting))
+        history.append(MiraTurn(role: "assistant", text: greeting))
+    }
+
+    func reset() {
+        messages = []
+        history = []
+        isThinking = false
+    }
+
+    // MARK: - Reply generation
+
+    private func generateReply(to text: String, missionStatus: String) async -> ChatMessage {
+        if MiraBrainService.isConfigured {
+            do {
+                let reply = try await MiraBrainService.ask(history: history, missionStatus: missionStatus)
+
+                var action: ChatMessage.Action?
+                if reply.action == .startMission,
+                   let destination = Destination.samples.first(where: { $0.id == reply.destinationID }) {
+                    action = .startGuidance(destination)
+                }
+                return ChatMessage(role: .mira, text: reply.speech, action: action)
+            } catch {
+                return ChatMessage(
+                    role: .mira,
+                    text: "Hmm, my antenna got tangled for a second — could you say that again? 🛰️"
+                )
+            }
+        }
+
+        // Offline demo brain
+        try? await Task.sleep(for: .seconds(0.8))
+        return localReply(to: text)
+    }
+
+    private func localReply(to text: String) -> ChatMessage {
+        if let destination = Destination.match(in: text) {
+            return ChatMessage(
+                role: .mira,
+                text: "I can guide you to \(destination.name).\n\nEstimated walking time: \(destination.walkingMinutes) minutes (\(destination.distanceMeters) m). Ready when you are!",
+                action: .startGuidance(destination)
+            )
+        }
+
+        let lower = text.lowercased()
+        if lower.contains("hello") || lower.contains("hi") || lower.contains("hey") {
+            return ChatMessage(
+                role: .mira,
+                text: "Hello! Tell me where you need to go — for example \"Take me to check-in\" or \"I need to go to Gate A12\"."
+            )
+        }
+
+        return ChatMessage(
+            role: .mira,
+            text: "I'm not sure where that is yet. 🐶\n\nTry something like:\n• \"Take me to check-in\"\n• \"Guide me to security\"\n• \"Where is the nearest restroom?\"\n\nOr pick a destination below."
+        )
+    }
+}
