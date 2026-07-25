@@ -27,6 +27,7 @@ struct HomeView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle("PawGuide")
+            .toolbarBackground(.visible, for: .tabBar)
             .navigationDestination(for: BookingStep.self) { step in
                 BookingStepView(step: step, draft: draft, path: $path)
                     .toolbar(.hidden, for: .tabBar)

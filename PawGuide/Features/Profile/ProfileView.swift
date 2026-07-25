@@ -104,6 +104,7 @@ struct ProfileView: View {
             }
             .background(Color(.systemGroupedBackground))
             .navigationTitle(tr("prof.title"))
+            .toolbarBackground(.visible, for: .tabBar)
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
                 appState.devices.refresh()
@@ -140,11 +141,12 @@ struct ProfileView: View {
 
     private var identityCard: some View {
         HStack(spacing: 16) {
-            Text(appState.user.initials)
-                .font(.title2.bold())
-                .foregroundStyle(.white)
+            Image("ProfileIcon")
+                .resizable()
+                .scaledToFill()
                 .frame(width: 68, height: 68)
-                .background(LinearGradient.paw, in: Circle())
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.accentColor.opacity(0.4), lineWidth: 2))
 
             VStack(alignment: .leading, spacing: 3) {
                 Text(appState.user.fullName)

@@ -33,6 +33,7 @@ struct ChatView: View {
             }
             .navigationTitle("Mira")
             .navigationBarTitleDisplayMode(.inline)
+            .toolbarBackground(.visible, for: .tabBar)
             .toolbar {
                 if appState.isConnected {
                     ToolbarItem(placement: .topBarLeading) {

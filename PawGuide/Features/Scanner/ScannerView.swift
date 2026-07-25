@@ -60,6 +60,7 @@ struct ScannerView: View {
         .background(Color(.systemGroupedBackground))
         .navigationTitle(tr("scan.connectedNav"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarBackground(.visible, for: .tabBar)
     }
 
     private func infoRow(_ title: String, _ value: String) -> some View {

@@ -27,7 +27,7 @@ struct RootView: View {
 
             ProfileView()
                 .tabItem {
-                    Label(tr("tab.profile"), systemImage: "person.crop.circle")
+                    Label(tr("tab.profile"), image: "ProfileTab")
                 }
                 .tag(AppState.Tab.profile)
         }
