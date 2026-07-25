@@ -9,10 +9,10 @@ struct ArrivalDetailsView: View {
     var body: some View {
         BookingStepScaffold(
             step: 2,
-            title: "When will you arrive?",
-            subtitle: "\(draft.airport?.flag ?? "") \(draft.airport?.name ?? "") — Mira will be ready and waiting."
+            title: tr("b2.title"),
+            subtitle: "\(draft.airport?.flag ?? "") \(draft.airport?.name ?? "")"
         ) {
-            SectionLabel("Arrival date")
+            SectionLabel(tr("b2.date"))
             DatePicker(
                 "Arrival date",
                 selection: $draft.date,
@@ -23,7 +23,7 @@ struct ArrivalDetailsView: View {
             .card(padding: 8)
 
             HStack {
-                Label("Arrival time", systemImage: "clock")
+                Label(tr("b2.time"), systemImage: "clock")
                     .font(.subheadline)
                 Spacer()
                 DatePicker("", selection: $draft.date, displayedComponents: .hourAndMinute)
@@ -31,7 +31,7 @@ struct ArrivalDetailsView: View {
             }
             .card()
 
-            SectionLabel("Terminal")
+            SectionLabel(tr("b2.terminal"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(draft.airport?.terminals ?? [], id: \.self) { terminal in
@@ -46,14 +46,14 @@ struct ArrivalDetailsView: View {
                 }
             }
 
-            SectionLabel("Arriving by")
+            SectionLabel(tr("b2.by"))
             LazyVGrid(columns: gridColumns, spacing: 10) {
                 ForEach(ArrivalMethod.allCases) { method in
                     methodTile(method)
                 }
             }
 
-            SectionLabel("Flight (optional)")
+            SectionLabel(tr("b2.flight"))
             VStack(spacing: 12) {
                 TextField("Flight number, e.g. LH 728", text: $draft.flightNumber)
                     .textInputAutocapitalization(.characters)
@@ -62,7 +62,7 @@ struct ArrivalDetailsView: View {
             }
             .card()
         }
-        .bookingCTA("Continue", disabled: draft.terminal.isEmpty) {
+        .bookingCTA(tr("cta.continue"), disabled: draft.terminal.isEmpty) {
             path.append(.meetingPoint)
         }
         .onAppear {

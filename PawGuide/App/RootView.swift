@@ -9,25 +9,25 @@ struct RootView: View {
         TabView(selection: $appState.selectedTab) {
             HomeView()
                 .tabItem {
-                    Label("Book", systemImage: "calendar.badge.plus")
+                    Label(tr("tab.book"), systemImage: "calendar.badge.plus")
                 }
                 .tag(AppState.Tab.home)
 
             ChatView()
                 .tabItem {
-                    Label("Mira", systemImage: "pawprint.fill")
+                    Label(tr("tab.mira"), systemImage: "pawprint.fill")
                 }
                 .tag(AppState.Tab.chat)
 
             ScannerView()
                 .tabItem {
-                    Label("Scan", systemImage: "qrcode.viewfinder")
+                    Label(tr("tab.scan"), systemImage: "qrcode.viewfinder")
                 }
                 .tag(AppState.Tab.scan)
 
             ProfileView()
                 .tabItem {
-                    Label("Profile", systemImage: "person.crop.circle")
+                    Label(tr("tab.profile"), systemImage: "person.crop.circle")
                 }
                 .tag(AppState.Tab.profile)
         }

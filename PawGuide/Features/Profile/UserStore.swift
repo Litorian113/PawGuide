@@ -1,9 +1,9 @@
 import Foundation
 import Observation
 
-/// Preferred app language (mirrors the Recall/Mira app's AppLanguage).
+/// App interface language (mirrors the Recall/Mira app's AppLanguage).
 enum AppLanguage: String, CaseIterable, Identifiable {
-    case en, zh, de
+    case en, zh
 
     var id: String { rawValue }
 
@@ -11,7 +11,6 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         switch self {
         case .en: "English"
         case .zh: "中文"
-        case .de: "Deutsch"
         }
     }
 }
@@ -21,6 +20,8 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class UserStore {
+
+    static let shared = UserStore()
 
     var firstName: String
     var lastName: String

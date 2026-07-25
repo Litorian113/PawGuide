@@ -26,7 +26,7 @@ struct GuidanceView: View {
         ScrollView {
             VStack(spacing: 20) {
                 VStack(spacing: 6) {
-                    Text("Following Mira to")
+                    Text(tr("guide.following"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     Text(session.destination.name)
@@ -40,8 +40,8 @@ struct GuidanceView: View {
                     .padding(.horizontal)
 
                 HStack(spacing: 32) {
-                    metric(value: "\(session.remainingMinutes) min", label: "remaining")
-                    metric(value: "\(session.remainingMeters) m", label: "distance")
+                    metric(value: "\(session.remainingMinutes) \(tr("guide.min"))", label: tr("guide.remaining"))
+                    metric(value: "\(session.remainingMeters) m", label: tr("guide.distance"))
                 }
 
                 Text(session.currentInstruction)
@@ -58,19 +58,19 @@ struct GuidanceView: View {
             VStack(spacing: 10) {
                 HStack(spacing: 12) {
                     SecondaryButton(
-                        title: session.isPaused ? "Resume" : "Pause",
+                        title: session.isPaused ? tr("guide.resume") : tr("guide.pause"),
                         systemImage: session.isPaused ? "play.fill" : "pause.fill"
                     ) {
                         session.togglePause()
                     }
 
-                    SecondaryButton(title: "Stop", systemImage: "xmark") {
+                    SecondaryButton(title: tr("guide.stop"), systemImage: "xmark") {
                         appState.endGuidance()
                     }
                 }
 
                 // Hidden-ish demo control for the exhibition.
-                Button("Demo: Skip to arrival") {
+                Button(tr("guide.skip")) {
                     session.skipToArrival()
                 }
                 .font(.caption)
@@ -104,12 +104,12 @@ struct GuidanceView: View {
                     .padding(.top, 60)
 
                 VStack(spacing: 8) {
-                    Text("You've arrived at \(session.destination.name).")
+                    Text("\(tr("guide.arrived")) \(session.destination.name)")
                         .font(.title2)
                         .fontWeight(.bold)
                         .multilineTextAlignment(.center)
 
-                    Text("Mira will wait while you're here.\nWould you like her to keep guiding you?")
+                    Text(tr("guide.wait"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
@@ -121,7 +121,7 @@ struct GuidanceView: View {
             VStack(spacing: 12) {
                 ForEach(nextSuggestions) { destination in
                     SecondaryButton(
-                        title: "Continue to \(destination.name)",
+                        title: "\(tr("guide.continueTo")) \(destination.name)",
                         systemImage: destination.category.systemImage
                     ) {
                         appState.endGuidance()
@@ -129,12 +129,12 @@ struct GuidanceView: View {
                     }
                 }
 
-                SecondaryButton(title: "Choose another destination", systemImage: "bubble.left.and.bubble.right") {
+                SecondaryButton(title: tr("guide.another"), systemImage: "bubble.left.and.bubble.right") {
                     appState.endGuidance()
                     appState.selectedTab = .chat
                 }
 
-                PrimaryButton(title: "End Journey", systemImage: "checkmark") {
+                PrimaryButton(title: tr("guide.end"), systemImage: "checkmark") {
                     appState.endGuidance()
                 }
             }

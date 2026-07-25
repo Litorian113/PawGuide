@@ -15,13 +15,13 @@ struct ProfileView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     identityCard
 
-                    SectionLabel("Connected devices")
+                    SectionLabel(tr("prof.devices"))
                     VStack(spacing: 10) {
                         deviceRow(
                             icon: "pawprint.fill",
                             name: appState.connectedRobot.map { "\($0.name) · \($0.id)" } ?? "Mira",
                             detail: appState.connectedRobot.map { "\($0.terminal) · \($0.currentLocation)" }
-                                ?? "Scan a Mira at the airport to connect",
+                                ?? tr("prof.scanHint"),
                             isConnected: appState.isConnected,
                             trailing: appState.connectedRobot.map { "\($0.batteryLevel)%" }
                         )
@@ -30,8 +30,8 @@ struct ProfileView: View {
                             icon: "hifispeaker.fill",
                             name: appState.devices.bluetoothSpeakerName ?? "MINISO-BT2602",
                             detail: appState.devices.isSpeakerConnected
-                                ? "Speaker on Mira's back — voice output active"
-                                : "Pair in iOS Settings → Bluetooth",
+                                ? tr("prof.speakerOn")
+                                : tr("prof.speakerOff"),
                             isConnected: appState.devices.isSpeakerConnected,
                             trailing: nil
                         )
@@ -39,22 +39,22 @@ struct ProfileView: View {
                         deviceRow(
                             icon: "circle.circle",
                             name: "Zilo Ring",
-                            detail: "Voice ring — coming soon",
+                            detail: tr("prof.ring"),
                             isConnected: false,
                             trailing: nil
                         )
                     }
 
-                    SectionLabel("Account")
+                    SectionLabel(tr("prof.account"))
                     VStack(alignment: .leading, spacing: 14) {
-                        fieldRow(label: "First name", text: $user.firstName)
+                        fieldRow(label: tr("prof.first"), text: $user.firstName)
                         Divider()
-                        fieldRow(label: "Last name", text: $user.lastName)
+                        fieldRow(label: tr("prof.last"), text: $user.lastName)
                         Divider()
-                        fieldRow(label: "Email", text: $user.email, keyboard: .emailAddress)
+                        fieldRow(label: tr("prof.email"), text: $user.email, keyboard: .emailAddress)
 
                         PrimaryButton(
-                            title: savedFlash ? "Saved ✓" : "Save",
+                            title: savedFlash ? tr("prof.saved") : tr("prof.save"),
                             systemImage: savedFlash ? nil : "checkmark"
                         ) {
                             user.persist()
@@ -68,9 +68,9 @@ struct ProfileView: View {
                     }
                     .card()
 
-                    SectionLabel("Language")
+                    SectionLabel(tr("prof.language"))
                     VStack(alignment: .leading, spacing: 10) {
-                        Picker("Language", selection: $user.language) {
+                        Picker(tr("prof.language"), selection: $user.language) {
                             ForEach(AppLanguage.allCases) { language in
                                 Text(language.displayName).tag(language)
                             }
@@ -80,7 +80,7 @@ struct ProfileView: View {
                             user.persist()
                         }
 
-                        Text("Mira automatically answers in the language you speak — English or 中文.")
+                        Text(tr("prof.langHint"))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -89,7 +89,7 @@ struct ProfileView: View {
                 .padding()
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle("Profile")
+            .navigationTitle(tr("prof.title"))
             .scrollDismissesKeyboard(.interactively)
             .onAppear {
                 appState.devices.refresh()
@@ -108,7 +108,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(appState.user.fullName)
                     .font(.headline)
-                Text(appState.user.email.isEmpty ? "Add your details below" : appState.user.email)
+                Text(appState.user.email.isEmpty ? tr("prof.addDetails") : appState.user.email)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -155,7 +155,7 @@ struct ProfileView: View {
                 Circle()
                     .fill(isConnected ? .green : Color(.systemGray3))
                     .frame(width: 8, height: 8)
-                Text(isConnected ? "Connected" : "Offline")
+                Text(isConnected ? tr("prof.connected") : tr("prof.offline"))
                     .font(.caption2)
                     .foregroundStyle(isConnected ? .green : .secondary)
             }

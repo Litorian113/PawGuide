@@ -14,12 +14,12 @@ struct ConnectionView: View {
         case preparing
         case connected
 
-        var label: String {
+        @MainActor var label: String {
             switch self {
-            case .finding: "Finding Mira…"
-            case .connecting: "Connecting…"
-            case .preparing: "Preparing your guide…"
-            case .connected: "Connected to Mira"
+            case .finding: tr("conn.finding")
+            case .connecting: tr("conn.connecting")
+            case .preparing: tr("conn.preparing")
+            case .connected: tr("conn.connected")
             }
         }
     }
@@ -50,7 +50,7 @@ struct ConnectionView: View {
         }
         .safeAreaInset(edge: .bottom) {
             if phase == .connected {
-                PrimaryButton(title: "Tell Mira where to go", systemImage: "mic.fill") {
+                PrimaryButton(title: tr("conn.tell"), systemImage: "mic.fill") {
                     onOpenChat()
                 }
                 .padding(.horizontal)
@@ -58,7 +58,7 @@ struct ConnectionView: View {
                 .background(.bar)
             }
         }
-        .navigationTitle("Connecting")
+        .navigationTitle(tr("conn.title"))
         .navigationBarTitleDisplayMode(.inline)
         .background(Color(.systemGroupedBackground))
         .task {
@@ -78,23 +78,23 @@ struct ConnectionView: View {
 
     private var connectedContent: some View {
         VStack(spacing: 16) {
-            Text("Connected to \(robot.name)")
+            Text("\(tr("chat.connectedTo")) \(robot.name)")
                 .font(.title2)
                 .fontWeight(.bold)
 
             VStack(spacing: 8) {
-                infoRow("Robot", "\(robot.name) · \(robot.id)")
-                infoRow("Model", robot.model)
-                infoRow("Location", "\(robot.terminal) · \(robot.currentLocation)")
-                infoRow("Languages", robot.supportedLanguages.joined(separator: ", "))
+                infoRow(tr("conn.robot"), "\(robot.name) · \(robot.id)")
+                infoRow(tr("conn.model"), robot.model)
+                infoRow(tr("conn.location"), "\(robot.terminal) · \(robot.currentLocation)")
+                infoRow(tr("conn.languages"), robot.supportedLanguages.joined(separator: ", "))
             }
             .padding()
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
             .padding(.horizontal)
 
             HStack(spacing: 10) {
-                StatusBadge(text: "Available", systemImage: "checkmark.circle.fill")
-                StatusBadge(text: "Battery \(robot.batteryLevel)%", color: .blue, systemImage: "battery.75percent")
+                StatusBadge(text: tr("conn.available"), systemImage: "checkmark.circle.fill")
+                StatusBadge(text: "\(tr("conn.battery")) \(robot.batteryLevel)%", color: .blue, systemImage: "battery.75percent")
             }
         }
     }

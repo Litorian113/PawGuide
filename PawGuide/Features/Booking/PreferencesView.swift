@@ -7,10 +7,10 @@ struct PreferencesView: View {
     var body: some View {
         BookingStepScaffold(
             step: 5,
-            title: "How can Mira support you?",
-            subtitle: "Select as many as you like — Mira adapts to your pace and needs."
+            title: tr("b5.title"),
+            subtitle: tr("b5.sub")
         ) {
-            SectionLabel("Preferred language")
+            SectionLabel(tr("b5.lang"))
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: 8) {
                     ForEach(BookingDraft.languages, id: \.self) { language in
@@ -25,14 +25,14 @@ struct PreferencesView: View {
                 }
             }
 
-            SectionLabel("Assistance")
+            SectionLabel(tr("b5.assist"))
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(AssistancePreference.allCases) { preference in
                     preferenceTile(preference)
                 }
             }
         }
-        .bookingCTA("Review Booking", systemImage: "checkmark.seal") {
+        .bookingCTA(tr("cta.review"), systemImage: "checkmark.seal") {
             path.append(.review)
         }
     }

@@ -17,8 +17,8 @@ struct AirportSelectionView: View {
     var body: some View {
         BookingStepScaffold(
             step: 1,
-            title: "Where do you need Mira?",
-            subtitle: "Choose the airport where Mira should guide you."
+            title: tr("b1.title"),
+            subtitle: tr("b1.sub")
         ) {
             searchField
 
@@ -51,7 +51,7 @@ struct AirportSelectionView: View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
                 .foregroundStyle(.secondary)
-            TextField("Search airport, city or code", text: $searchText)
+            TextField(tr("b1.search"), text: $searchText)
                 .autocorrectionDisabled()
         }
         .card(padding: 13)

@@ -52,7 +52,9 @@ final class ChatViewModel {
 
     func greet(robot: Robot) {
         guard messages.isEmpty else { return }
-        let greeting = MiraPersonality.greeting
+        let greeting = UserStore.shared.language == .zh
+            ? "你好，我是Mira，你的PawGuide机器狗！汪！今天想去哪里？"
+            : MiraPersonality.greeting
         messages.append(ChatMessage(role: .mira, text: greeting))
         history.append(MiraTurn(role: "assistant", text: greeting))
     }
@@ -66,9 +68,14 @@ final class ChatViewModel {
     // MARK: - Reply generation
 
     private func generateReply(to text: String, missionStatus: String) async -> ChatMessage {
+        // The profile language toggle decides Mira's reply language.
+        let replyLanguage = UserStore.shared.language == .zh ? "Chinese (Simplified, 简体中文)" : "English"
+        let status = missionStatus
+            + " IMPORTANT: The traveler's selected app language is \(replyLanguage) — ALWAYS reply in \(replyLanguage), even if the traveler used another language."
+
         if MiraBrainService.isConfigured {
             do {
-                let reply = try await MiraBrainService.ask(history: history, missionStatus: missionStatus)
+                let reply = try await MiraBrainService.ask(history: history, missionStatus: status)
 
                 var action: ChatMessage.Action?
                 if reply.action == .startMission,
@@ -90,7 +97,8 @@ final class ChatViewModel {
     }
 
     private func localReply(to text: String) -> ChatMessage {
-        let isChinese = text.unicodeScalars.contains { (0x4E00...0x9FFF).contains($0.value) }
+        // Offline brain: answer in the selected app language.
+        let isChinese = UserStore.shared.language == .zh
 
         if let destination = Destination.match(in: text) {
             let reply = isChinese

@@ -8,13 +8,13 @@ struct BookingReviewView: View {
     var body: some View {
         BookingStepScaffold(
             step: 6,
-            title: "Review your PawGuide",
-            subtitle: "Check the details — Mira will be exactly where you need her."
+            title: tr("b6.title"),
+            subtitle: tr("b6.sub")
         ) {
             ticketCard
 
             if !draft.preferences.isEmpty {
-                SectionLabel("Assistance")
+                SectionLabel(tr("b5.assist"))
                 VStack(spacing: 8) {
                     ForEach(Array(draft.preferences).sorted { $0.rawValue < $1.rawValue }) { preference in
                         HStack(spacing: 10) {
@@ -36,13 +36,13 @@ struct BookingReviewView: View {
             Button {
                 path = [.airport]
             } label: {
-                Label("Edit details", systemImage: "pencil")
+                Label(tr("b6.edit"), systemImage: "pencil")
                     .font(.subheadline)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, 4)
         }
-        .bookingCTA("Book Mira", systemImage: "pawprint.fill") {
+        .bookingCTA(tr("cta.book"), systemImage: "pawprint.fill") {
             guard let booking = draft.build() else { return }
             draft.confirmedBooking = booking
             appState.confirm(booking)

@@ -34,30 +34,30 @@ struct ScannerView: View {
                 MiraAvatar(size: 100)
                     .padding(.top, 32)
 
-                Text("You're connected to \(appState.connectedRobot?.name ?? "Mira")")
+                Text("\(tr("scan.connectedTitle")) \(appState.connectedRobot?.name ?? "Mira")")
                     .font(.title3)
                     .fontWeight(.semibold)
                     .multilineTextAlignment(.center)
 
                 if let robot = appState.connectedRobot {
                     VStack(spacing: 8) {
-                        infoRow("Robot", "\(robot.name) · \(robot.id)")
-                        infoRow("Location", "\(robot.terminal) · \(robot.currentLocation)")
+                        infoRow(tr("conn.robot"), "\(robot.name) · \(robot.id)")
+                        infoRow(tr("conn.location"), "\(robot.terminal) · \(robot.currentLocation)")
                     }
                     .padding()
                     .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
 
                     HStack(spacing: 10) {
-                        StatusBadge(text: "Connected", systemImage: "checkmark.circle.fill")
-                        StatusBadge(text: "Battery \(robot.batteryLevel)%", color: .blue, systemImage: "battery.75percent")
+                        StatusBadge(text: tr("prof.connected"), systemImage: "checkmark.circle.fill")
+                        StatusBadge(text: "\(tr("conn.battery")) \(robot.batteryLevel)%", color: .blue, systemImage: "battery.75percent")
                     }
                 }
 
                 VStack(spacing: 12) {
-                    PrimaryButton(title: "Open Mira Chat", systemImage: "bubble.left.and.bubble.right.fill") {
+                    PrimaryButton(title: tr("scan.openChat"), systemImage: "bubble.left.and.bubble.right.fill") {
                         appState.selectedTab = .chat
                     }
-                    SecondaryButton(title: "Disconnect & scan another Mira", systemImage: "qrcode.viewfinder") {
+                    SecondaryButton(title: tr("scan.disconnectScan"), systemImage: "qrcode.viewfinder") {
                         appState.disconnect()
                     }
                 }
@@ -66,7 +66,7 @@ struct ScannerView: View {
             .padding()
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("Connected")
+        .navigationTitle(tr("scan.connectedNav"))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -98,7 +98,7 @@ struct ScannerView: View {
                     .frame(width: 240, height: 240)
                     .overlay {
                         if invalidCode {
-                            Text("Not a Mira code")
+                            Text(tr("scan.invalid"))
                                 .font(.caption)
                                 .padding(8)
                                 .background(.red.opacity(0.85), in: Capsule())
@@ -106,14 +106,14 @@ struct ScannerView: View {
                         }
                     }
 
-                Text("Scan the QR code on Mira to connect.")
+                Text(tr("scan.instruction"))
                     .font(.subheadline)
                     .foregroundStyle(.white.opacity(0.9))
                     .padding(.top, 20)
 
                 Spacer()
 
-                SecondaryButton(title: "Demo: Simulate scan", systemImage: "wand.and.stars") {
+                SecondaryButton(title: tr("scan.demo"), systemImage: "wand.and.stars") {
                     handleCode("https://pawguide.app/mira/mira-01")
                 }
                 .tint(.white)
@@ -121,7 +121,7 @@ struct ScannerView: View {
                 .padding(.bottom, 16)
             }
         }
-        .navigationTitle("Scan Mira")
+        .navigationTitle(tr("scan.title"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .task {
@@ -141,7 +141,7 @@ struct ScannerView: View {
             VStack(spacing: 12) {
                 Image(systemName: "camera.fill")
                     .font(.largeTitle)
-                Text("Camera access is needed to scan Mira's QR code.\nEnable it in Settings, or use the demo button below.")
+                Text(tr("scan.cameraNeeded"))
                     .font(.subheadline)
                     .multilineTextAlignment(.center)
             }

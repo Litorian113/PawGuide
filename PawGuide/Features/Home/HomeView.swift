@@ -39,13 +39,13 @@ struct HomeView: View {
             MiraAvatar(size: 76)
                 .overlay(Circle().stroke(.white.opacity(0.55), lineWidth: 2))
 
-            Text("Wherever you feel lost,\nMira guides the way.")
+            Text(tr("home.hero.title"))
                 .font(.title3)
                 .fontWeight(.bold)
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
 
-            Text("Your robot guide dog at the airport")
+            Text(tr("home.hero.sub"))
                 .font(.caption)
                 .foregroundStyle(.white.opacity(0.85))
         }
@@ -56,19 +56,19 @@ struct HomeView: View {
 
     private var bookCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label("Plan ahead", systemImage: "calendar")
+            Label(tr("home.plan"), systemImage: "calendar")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            Text("Book Mira before you arrive")
+            Text(tr("home.bookTitle"))
                 .font(.title3)
                 .fontWeight(.semibold)
 
-            Text("Choose your airport, arrival time and meeting point. Mira will be waiting for you.")
+            Text(tr("home.bookText"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
 
-            PrimaryButton(title: "Book Mira", systemImage: "pawprint.fill") {
+            PrimaryButton(title: tr("home.bookCTA"), systemImage: "pawprint.fill") {
                 draft = BookingDraft()
                 path = [.airport]
             }
@@ -88,9 +88,9 @@ struct HomeView: View {
                     .foregroundStyle(Color.accentColor)
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Already at the airport?")
+                    Text(tr("home.scanTitle"))
                         .font(.headline)
-                    Text("Scan the QR code on an available Mira to connect on the spot.")
+                    Text(tr("home.scanText"))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.leading)
@@ -108,12 +108,12 @@ struct HomeView: View {
 
     private var howItWorks: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("How it works")
+            Text(tr("home.how"))
                 .font(.headline)
 
-            howItWorksRow(number: 1, title: "Book or scan", detail: "Reserve Mira in advance or scan a robot at the airport.")
-            howItWorksRow(number: 2, title: "Say where you want to go", detail: "Talk or type — Mira understands your destination.")
-            howItWorksRow(number: 3, title: "Follow Mira", detail: "Mira walks with you all the way to your gate.")
+            howItWorksRow(number: 1, title: tr("home.step1t"), detail: tr("home.step1d"))
+            howItWorksRow(number: 2, title: tr("home.step2t"), detail: tr("home.step2d"))
+            howItWorksRow(number: 3, title: tr("home.step3t"), detail: tr("home.step3d"))
         }
         .padding()
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -148,14 +148,14 @@ private struct UpcomingBookingCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Label("Your upcoming PawGuide", systemImage: "pawprint.fill")
+                Label(tr("home.upcoming"), systemImage: "pawprint.fill")
                     .font(.subheadline)
                     .foregroundStyle(Color.accentColor)
                 Spacer()
-                StatusBadge(text: "Confirmed", systemImage: "checkmark.circle.fill")
+                StatusBadge(text: tr("home.confirmed"), systemImage: "checkmark.circle.fill")
             }
 
-            Text("\(booking.robot.name) is waiting for you")
+            Text(tr("home.waiting"))
                 .font(.headline)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -167,11 +167,11 @@ private struct UpcomingBookingCard: View {
             .foregroundStyle(.secondary)
 
             HStack {
-                Text("Booking code: \(booking.code)")
+                Text("\(tr("home.code")) \(booking.code)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Cancel", role: .destructive, action: onCancel)
+                Button(tr("home.cancel"), role: .destructive, action: onCancel)
                     .font(.caption)
             }
         }

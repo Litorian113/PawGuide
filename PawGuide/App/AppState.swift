@@ -13,7 +13,7 @@ final class AppState {
 
     var selectedTab: Tab = .home
 
-    let user = UserStore()
+    let user = UserStore.shared
     let devices = DeviceMonitorService()
 
     var bookings: [Booking] = []

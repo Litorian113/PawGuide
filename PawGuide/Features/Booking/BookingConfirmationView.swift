@@ -18,7 +18,7 @@ struct BookingConfirmationView: View {
                     }
                     .padding(.top, 24)
 
-                    Text("Mira will be waiting for you.")
+                    Text(tr("conf.waiting"))
                         .font(.title2.bold())
                         .multilineTextAlignment(.center)
 
@@ -35,18 +35,18 @@ struct BookingConfirmationView: View {
                     ticket(booking)
                 }
 
-                Text("You don't need to find your way alone.")
+                Text(tr("conf.alone"))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             .padding()
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("Booking Confirmed")
+        .navigationTitle(tr("conf.title"))
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: "Done", systemImage: "checkmark") {
+            PrimaryButton(title: tr("conf.done"), systemImage: "checkmark") {
                 path = []
             }
             .padding(.horizontal)
@@ -63,7 +63,7 @@ struct BookingConfirmationView: View {
                 .background(.white, in: RoundedRectangle(cornerRadius: 16))
 
             VStack(spacing: 2) {
-                Text("BOOKING CODE")
+                Text(tr("conf.codeLabel"))
                     .font(.caption2.bold())
                     .foregroundStyle(.tertiary)
                 Text(booking.code)
@@ -91,7 +91,7 @@ struct BookingConfirmationView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            Text("Show this code at the meeting point — any Mira can scan it.")
+            Text(tr("conf.show"))
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
                 .multilineTextAlignment(.center)

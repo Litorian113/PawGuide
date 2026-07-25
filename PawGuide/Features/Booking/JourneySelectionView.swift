@@ -7,19 +7,19 @@ struct JourneySelectionView: View {
     var body: some View {
         BookingStepScaffold(
             step: 4,
-            title: "How far should Mira guide you?",
-            subtitle: "Pick the part of the airport journey Mira walks with you."
+            title: tr("b4.title"),
+            subtitle: tr("b4.sub")
         ) {
             featuredFullJourney
 
-            SectionLabel("Or choose a shorter journey")
+            SectionLabel(tr("b4.shorter"))
             VStack(spacing: 10) {
                 ForEach(JourneyPreset.allCases.filter { $0 != .fullJourney }) { preset in
                     presetRow(preset)
                 }
             }
 
-            SectionLabel("Destination gate")
+            SectionLabel(tr("b4.gate"))
             HStack {
                 Image(systemName: "airplane.departure")
                     .foregroundStyle(.secondary)
@@ -28,7 +28,7 @@ struct JourneySelectionView: View {
             }
             .card(padding: 13)
         }
-        .bookingCTA("Continue") {
+        .bookingCTA(tr("cta.continue")) {
             path.append(.preferences)
         }
     }
@@ -40,7 +40,7 @@ struct JourneySelectionView: View {
         } label: {
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    Label("Recommended", systemImage: "star.fill")
+                    Label(tr("b4.rec"), systemImage: "star.fill")
                         .font(.caption.bold())
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
@@ -50,7 +50,7 @@ struct JourneySelectionView: View {
                         .font(.title3)
                 }
 
-                Text("Guide me through the entire airport")
+                Text(tr("b4.full"))
                     .font(.headline)
 
                 Text(JourneyPreset.fullJourney.stageSummary)

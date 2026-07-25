@@ -27,7 +27,7 @@ struct BookingStepScaffold<Content: View>: View {
             .padding(.bottom, 8)
         }
         .background(Color(.systemGroupedBackground))
-        .navigationTitle("Book Mira")
+        .navigationTitle(tr("book.nav"))
         .navigationBarTitleDisplayMode(.inline)
         .scrollDismissesKeyboard(.interactively)
     }
@@ -46,7 +46,9 @@ struct StepProgressBar: View {
                         .frame(height: 4)
                 }
             }
-            Text("Step \(current) of \(total)")
+            Text(UserStore.shared.language == .zh
+                 ? "第 \(current) 步，共 \(total) 步"
+                 : "Step \(current) of \(total)")
                 .font(.caption2)
                 .fontWeight(.medium)
                 .foregroundStyle(.secondary)

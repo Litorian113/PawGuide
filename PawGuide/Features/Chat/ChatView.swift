@@ -45,7 +45,7 @@ struct ChatView: View {
                         .accessibilityLabel(voice.isEnabled ? "Mute Mira's voice" : "Unmute Mira's voice")
                     }
                     ToolbarItem(placement: .topBarTrailing) {
-                        Button("Disconnect", role: .destructive) {
+                        Button(tr("chat.disconnect"), role: .destructive) {
                             appState.disconnect()
                             viewModel.reset()
                             voice.stop()
@@ -65,21 +65,21 @@ struct ChatView: View {
                 MiraAvatar(size: 110)
                     .padding(.top, 40)
 
-                Text("Connect to a Mira to start")
+                Text(tr("chat.connectTitle"))
                     .font(.title3)
                     .fontWeight(.semibold)
 
-                Text("Scan the QR code on an available Mira at the airport, and she'll be ready to chat and guide you.")
+                Text(tr("chat.connectText"))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal)
 
                 VStack(spacing: 12) {
-                    PrimaryButton(title: "Scan a Mira", systemImage: "qrcode.viewfinder") {
+                    PrimaryButton(title: tr("chat.scanCTA"), systemImage: "qrcode.viewfinder") {
                         appState.selectedTab = .scan
                     }
-                    SecondaryButton(title: "Demo: Connect to Mira", systemImage: "wand.and.stars") {
+                    SecondaryButton(title: tr("chat.demoCTA"), systemImage: "wand.and.stars") {
                         appState.connect(to: .mira)
                     }
                 }
@@ -109,7 +109,7 @@ struct ChatView: View {
                         if viewModel.isThinking {
                             HStack {
                                 ProgressView()
-                                Text("Mira is thinking…")
+                                Text(tr("chat.thinking"))
                                     .font(.caption)
                                     .foregroundStyle(.secondary)
                                 Spacer()
@@ -149,12 +149,12 @@ struct ChatView: View {
             Circle()
                 .fill(.green)
                 .frame(width: 8, height: 8)
-            Text("Connected to \(robot.name) · \(robot.terminal)")
+            Text("\(tr("chat.connectedTo")) \(robot.name) · \(robot.terminal)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             Spacer()
             StatusBadge(
-                text: viewModel.usesLiveBrain ? "Live AI" : "Demo brain",
+                text: viewModel.usesLiveBrain ? tr("chat.liveAI") : tr("chat.demoBrain"),
                 color: viewModel.usesLiveBrain ? .purple : .secondary,
                 systemImage: "brain"
             )
@@ -195,7 +195,7 @@ struct ChatView: View {
             }
 
             HStack(spacing: 10) {
-                TextField(speech.isListening ? "Listening…" : "Where would you like to go?",
+                TextField(speech.isListening ? tr("chat.listening") : tr("chat.placeholder"),
                           text: $inputText, axis: .vertical)
                     .textFieldStyle(.plain)
                     .padding(.horizontal, 14)
@@ -256,7 +256,7 @@ private struct ChatBubble: View {
                     Button {
                         onStartGuidance(destination)
                     } label: {
-                        Label("Start Guidance", systemImage: "figure.walk")
+                        Label(tr("chat.startGuidance"), systemImage: "figure.walk")
                             .font(.subheadline)
                             .fontWeight(.semibold)
                             .padding(.horizontal, 14)

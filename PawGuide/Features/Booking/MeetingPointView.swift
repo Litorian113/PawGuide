@@ -18,24 +18,24 @@ struct MeetingPointView: View {
     var body: some View {
         BookingStepScaffold(
             step: 3,
-            title: "Where should Mira meet you?",
-            subtitle: "Mira will be waiting at this spot in \(draft.resolvedTerminal)."
+            title: tr("b3.title"),
+            subtitle: draft.resolvedTerminal
         ) {
-            SectionLabel("Terminal entrances")
+            SectionLabel(tr("b3.entrances"))
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(Self.entrances, id: \.self) { entrance in
                     entranceTile(entrance)
                 }
             }
 
-            SectionLabel("Other meeting points")
+            SectionLabel(tr("b3.other"))
             VStack(spacing: 10) {
                 ForEach(Self.otherOptions, id: \.name) { option in
                     optionRow(option.name, icon: option.icon)
                 }
             }
 
-            SectionLabel("Custom meeting point")
+            SectionLabel(tr("b3.custom"))
             HStack {
                 Image(systemName: "mappin.and.ellipse")
                     .foregroundStyle(.secondary)
@@ -50,7 +50,7 @@ struct MeetingPointView: View {
 
             selectedSummary
         }
-        .bookingCTA("Continue") {
+        .bookingCTA(tr("cta.continue")) {
             path.append(.journey)
         }
     }
@@ -59,7 +59,7 @@ struct MeetingPointView: View {
         HStack(spacing: 8) {
             Image(systemName: "checkmark.circle.fill")
                 .foregroundStyle(Color.accentColor)
-            Text("Meeting point: **\(draft.meetingPoint)**")
+            Text("\(tr("b3.selected")) **\(draft.meetingPoint)**")
                 .font(.subheadline)
         }
         .padding(.top, 4)
