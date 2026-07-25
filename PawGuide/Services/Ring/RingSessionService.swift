@@ -32,6 +32,9 @@ final class RingSessionService: NSObject {
     /// Greet only once per "taken off the charger" event.
     private var didGreetSinceUnplug = false
     private var infoPollTimer: Timer?
+    /// Cooldown so automatic triggers (connect + charging transition)
+    /// can't stack into a double greeting.
+    private var lastGreetingAt = Date.distantPast
 
     private weak var appState: AppState?
     private let voice = VoiceOutputService()
@@ -85,8 +88,8 @@ final class RingSessionService: NSObject {
         case .audioDataFrame:
             handleAudioFrame(packet.body)
         case .keyDoublePress:
-            // Second greeting trigger: double-click the ring.
-            triggerGreeting()
+            // Manual greeting trigger: double-click always works.
+            triggerGreeting(auto: false)
         default:
             break
         }
@@ -113,9 +116,10 @@ final class RingSessionService: NSObject {
         // the "traveler picked up the ring" moment → Mira greets them
         // through the speaker on the dog.
         let charging = body[body.index(body.startIndex, offsetBy: cursor + 2)] == 1
+        print("RingSession: systemInfo battery=\(batteryPercent ?? -1)% charging=\(charging)")
         if isCharging && !charging && !didGreetSinceUnplug {
             didGreetSinceUnplug = true
-            triggerGreeting()
+            triggerGreeting(auto: true)
         }
         if charging {
             didGreetSinceUnplug = false
@@ -125,21 +129,41 @@ final class RingSessionService: NSObject {
 
     // MARK: - Greeting trigger
 
-    /// Spoken greeting from the dog — fired when the ring leaves its
-    /// charger or on a double-click. Never enters the chat UI.
-    private func triggerGreeting() {
+    /// Spoken greeting from the dog. Fired by (1) a fresh BLE connection —
+    /// the ring usually sleeps on its charger and only wakes/connects when
+    /// picked up, (2) the charging→not-charging transition while staying
+    /// connected, and (3) a double-click as the always-works manual trigger.
+    private func triggerGreeting(auto: Bool) {
+        if auto {
+            guard Date().timeIntervalSince(lastGreetingAt) > 45 else { return }
+        }
         guard !isProcessingClip else { return }
+        lastGreetingAt = Date()
+        print("RingSession: greeting triggered (auto=\(auto))")
         let greeting = UserStore.shared.language == .zh
             ? "你好，我是Mira，你的机场向导犬！按住戒指按键告诉我你想去哪里。"
             : "Hi, I'm Mira, your airport guide dog! Woof! Hold the ring button and tell me where you'd like to go."
         voice.speak(greeting)
     }
 
+    /// Greet shortly after a fresh connection — taking the ring off the
+    /// charger wakes it up, so "just connected & not charging" is our best
+    /// signal for "the traveler picked up the ring".
+    private func scheduleConnectionGreeting() {
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(1.5)) // let system info arrive first
+            guard let self, self.state == .connected else { return }
+            if !self.isCharging {
+                self.triggerGreeting(auto: true)
+            }
+        }
+    }
+
     /// Poll system info while connected so we see charging transitions
     /// and keep the battery reading fresh (every 5 seconds).
     private func startInfoPolling() {
         infoPollTimer?.invalidate()
-        infoPollTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: true) { [weak self] _ in
+        infoPollTimer = Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] _ in
             Task { @MainActor in
                 guard let self, self.state == .connected else { return }
                 self.send(command: RingProtocol.Command.systemInfoRequest.rawValue)
@@ -415,8 +439,10 @@ extension RingSessionService: CBCentralManagerDelegate, CBPeripheralDelegate {
         }
         if rxChar != nil {
             state = .connected
+            print("RingSession: connected to ring")
             send(command: RingProtocol.Command.systemInfoRequest.rawValue)
             startInfoPolling()
+            scheduleConnectionGreeting()
         }
     }
 
