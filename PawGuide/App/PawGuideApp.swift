@@ -15,12 +15,10 @@ struct PawGuideApp: App {
                     }
 
                 if showSplash {
+                    // Transparent overlay animation — hard cut when done, no fade.
                     SplashView {
-                        withAnimation(.easeOut(duration: 0.5)) {
-                            showSplash = false
-                        }
+                        showSplash = false
                     }
-                    .transition(.opacity.combined(with: .scale(scale: 1.06)))
                     .zIndex(1)
                 }
             }
