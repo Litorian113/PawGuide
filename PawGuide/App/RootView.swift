@@ -18,8 +18,12 @@ struct RootView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            PawTabBar(selection: $appState.selectedTab, isConnected: appState.isConnected)
+            if !appState.isTabBarHidden {
+                PawTabBar(selection: $appState.selectedTab, isConnected: appState.isConnected)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+            }
         }
+        .animation(.easeInOut(duration: 0.2), value: appState.isTabBarHidden)
         .fullScreenCover(item: $appState.guidance) { session in
             GuidanceView(session: session)
         }

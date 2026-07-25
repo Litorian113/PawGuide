@@ -23,37 +23,38 @@ struct GuidanceView: View {
     // MARK: - Navigating
 
     private var navigatingContent: some View {
-        VStack(spacing: 20) {
-            VStack(spacing: 6) {
-                Text("Following Mira to")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Text(session.destination.name)
-                    .font(.title2)
-                    .fontWeight(.bold)
+        ScrollView {
+            VStack(spacing: 20) {
+                VStack(spacing: 6) {
+                    Text("Following Mira to")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(session.destination.name)
+                        .font(.title2)
+                        .fontWeight(.bold)
+                }
+                .padding(.top, 24)
+
+                RouteMap(progress: session.progress)
+                    .frame(height: 260)
+                    .padding(.horizontal)
+
+                HStack(spacing: 32) {
+                    metric(value: "\(session.remainingMinutes) min", label: "remaining")
+                    metric(value: "\(session.remainingMeters) m", label: "distance")
+                }
+
+                Text(session.currentInstruction)
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .padding()
+                    .frame(maxWidth: .infinity)
+                    .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
+                    .padding(.horizontal)
+                    .animation(.default, value: session.currentInstruction)
             }
-            .padding(.top, 24)
-
-            RouteMap(progress: session.progress)
-                .frame(height: 260)
-                .padding(.horizontal)
-
-            HStack(spacing: 32) {
-                metric(value: "\(session.remainingMinutes) min", label: "remaining")
-                metric(value: "\(session.remainingMeters) m", label: "distance")
-            }
-
-            Text(session.currentInstruction)
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .padding()
-                .frame(maxWidth: .infinity)
-                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 14))
-                .padding(.horizontal)
-                .animation(.default, value: session.currentInstruction)
-
-            Spacer()
-
+        }
+        .safeAreaInset(edge: .bottom) {
             VStack(spacing: 10) {
                 HStack(spacing: 12) {
                     SecondaryButton(
@@ -76,7 +77,8 @@ struct GuidanceView: View {
                 .foregroundStyle(.tertiary)
             }
             .padding(.horizontal)
-            .padding(.bottom, 12)
+            .padding(.bottom, 8)
+            .background(.bar)
         }
     }
 
@@ -94,28 +96,28 @@ struct GuidanceView: View {
     // MARK: - Arrival
 
     private var arrivalContent: some View {
-        VStack(spacing: 24) {
-            Spacer()
+        ScrollView {
+            VStack(spacing: 24) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 72))
+                    .foregroundStyle(.green)
+                    .padding(.top, 60)
 
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 72))
-                .foregroundStyle(.green)
+                VStack(spacing: 8) {
+                    Text("You've arrived at \(session.destination.name).")
+                        .font(.title2)
+                        .fontWeight(.bold)
+                        .multilineTextAlignment(.center)
 
-            VStack(spacing: 8) {
-                Text("You've arrived at \(session.destination.name).")
-                    .font(.title2)
-                    .fontWeight(.bold)
-                    .multilineTextAlignment(.center)
-
-                Text("Mira will wait while you're here.\nWould you like her to keep guiding you?")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
+                    Text("Mira will wait while you're here.\nWould you like her to keep guiding you?")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal)
             }
-            .padding(.horizontal)
-
-            Spacer()
-
+        }
+        .safeAreaInset(edge: .bottom) {
             VStack(spacing: 12) {
                 ForEach(nextSuggestions) { destination in
                     SecondaryButton(
@@ -137,7 +139,8 @@ struct GuidanceView: View {
                 }
             }
             .padding(.horizontal)
-            .padding(.bottom, 16)
+            .padding(.bottom, 8)
+            .background(.bar)
         }
     }
 

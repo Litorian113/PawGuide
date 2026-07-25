@@ -31,6 +31,9 @@ struct HomeView: View {
                 BookingStepView(step: step, draft: draft, path: $path)
             }
         }
+        .onChange(of: path) { _, newPath in
+            appState.isTabBarHidden = !newPath.isEmpty
+        }
     }
 
     private var header: some View {
