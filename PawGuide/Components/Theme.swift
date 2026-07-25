@@ -34,3 +34,33 @@ extension LinearGradient {
         endPoint: .bottomTrailing
     )
 }
+
+/// Studio-gray product-page look (reference: scooter app).
+enum PawTheme {
+    /// Warm gray backdrop, lighter at the top like a photo studio sweep.
+    static let backdrop = LinearGradient(
+        colors: [
+            Color(red: 0.62, green: 0.605, blue: 0.585),
+            Color(red: 0.45, green: 0.435, blue: 0.42),
+        ],
+        startPoint: .top,
+        endPoint: .bottom
+    )
+
+    static let ink = Color.white
+    static let inkSecondary = Color.white.opacity(0.72)
+    static let inkTertiary = Color.white.opacity(0.45)
+}
+
+extension View {
+    /// Frosted glass tile on the studio backdrop.
+    func glassCard(corner: CGFloat = 22, padding: CGFloat = 16) -> some View {
+        self
+            .padding(padding)
+            .background(.white.opacity(0.13), in: RoundedRectangle(cornerRadius: corner))
+            .overlay(
+                RoundedRectangle(cornerRadius: corner)
+                    .stroke(.white.opacity(0.16), lineWidth: 1)
+            )
+    }
+}

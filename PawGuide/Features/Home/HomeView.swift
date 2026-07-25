@@ -1,32 +1,50 @@
 import SwiftUI
 
-/// Main landing tab: booking-first. Shows the upcoming booking (if any),
-/// a big "Book Mira" call to action, and a shortcut to the on-site scan flow.
+/// Landing page in the product-showcase style of the reference design:
+/// studio-gray backdrop, big Mira hero render, gallery dots, glass stat
+/// chips and a pill-shaped orange CTA. The hero image slot picks up the
+/// "MiraHero" asset automatically once it exists (3D render pending).
 struct HomeView: View {
     @Environment(AppState.self) private var appState
     @State private var path: [BookingStep] = []
     @State private var draft = BookingDraft()
+    @State private var heroPage = 0
+
+    /// Gallery asset names — drop renders with these names into
+    /// Assets.xcassets and the pager lights up automatically.
+    private let heroAssets = ["MiraHero", "MiraHero2", "MiraHero3"]
+
+    private var availableHeroAssets: [String] {
+        let found = heroAssets.filter { UIImage(named: $0) != nil }
+        return found.isEmpty ? ["placeholder"] : found
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
-            ScrollView {
-                VStack(spacing: 20) {
-                    header
+            ZStack {
+                PawTheme.backdrop
+                    .ignoresSafeArea()
 
-                    if let booking = appState.upcomingBooking {
-                        UpcomingBookingCard(booking: booking) {
-                            appState.cancelBooking(booking)
+                ScrollView {
+                    VStack(spacing: 20) {
+                        topBar
+                        heroPager
+                        infoSection
+
+                        if let booking = appState.upcomingBooking {
+                            upcomingCard(booking)
                         }
                     }
-
-                    bookCard
-                    scanCard
-                    howItWorks
+                    .padding(.horizontal, 22)
+                    .padding(.top, 6)
+                    .padding(.bottom, 12)
                 }
-                .padding()
+                .scrollIndicators(.hidden)
             }
-            .background(Color(.systemGroupedBackground))
-            .navigationTitle("PawGuide")
+            .safeAreaInset(edge: .bottom) {
+                ctaBar
+            }
+            .toolbar(.hidden, for: .navigationBar)
             .toolbarBackground(.visible, for: .tabBar)
             .navigationDestination(for: BookingStep.self) { step in
                 BookingStepView(step: step, draft: draft, path: $path)
@@ -35,154 +53,206 @@ struct HomeView: View {
         }
     }
 
-    private var header: some View {
-        VStack(spacing: 14) {
-            MiraAvatar(size: 76)
-                .overlay(Circle().stroke(.white.opacity(0.55), lineWidth: 2))
+    // MARK: - Top bar
 
-            Text(tr("home.hero.title"))
-                .font(.title3)
-                .fontWeight(.bold)
-                .foregroundStyle(.white)
-                .multilineTextAlignment(.center)
+    private var topBar: some View {
+        HStack {
+            Image("PawGuideIcon")
+                .resizable()
+                .scaledToFill()
+                .frame(width: 40, height: 40)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.accentColor.opacity(0.7), lineWidth: 1.5)
+                )
 
-            Text(tr("home.hero.sub"))
-                .font(.caption)
-                .foregroundStyle(.white.opacity(0.85))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, 28)
-        .background(LinearGradient.paw, in: RoundedRectangle(cornerRadius: 24))
-    }
+            Spacer()
 
-    private var bookCard: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label(tr("home.plan"), systemImage: "calendar")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            Text(tr("home.bookTitle"))
-                .font(.title3)
-                .fontWeight(.semibold)
-
-            Text(tr("home.bookText"))
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-
-            PrimaryButton(title: tr("home.bookCTA"), systemImage: "pawprint.fill") {
-                draft = BookingDraft()
-                path = [.airport]
-            }
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    private var scanCard: some View {
-        Button {
-            appState.selectedTab = .scan
-        } label: {
-            HStack(spacing: 14) {
+            Button {
+                appState.selectedTab = .scan
+            } label: {
                 Image(systemName: "qrcode.viewfinder")
-                    .font(.title)
-                    .foregroundStyle(Color.accentColor)
+                    .font(.title3)
+                    .foregroundStyle(PawTheme.ink)
+                    .frame(width: 40, height: 40)
+            }
+        }
+    }
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(tr("home.scanTitle"))
-                        .font(.headline)
-                    Text(tr("home.scanText"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.leading)
+    // MARK: - Hero
+
+    private var heroPager: some View {
+        VStack(spacing: 14) {
+            TabView(selection: $heroPage) {
+                ForEach(Array(availableHeroAssets.enumerated()), id: \.offset) { index, asset in
+                    heroImage(asset)
+                        .tag(index)
                 }
-
-                Spacer()
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(.tertiary)
             }
-            .padding()
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
+            .tabViewStyle(.page(indexDisplayMode: .never))
+            .frame(height: 330)
+
+            // Gallery dots (reference style: active = orange pill)
+            HStack(spacing: 6) {
+                ForEach(0..<max(availableHeroAssets.count, 3), id: \.self) { index in
+                    Capsule()
+                        .fill(index == heroPage ? Color.accentColor : Color.white.opacity(0.4))
+                        .frame(width: index == heroPage ? 20 : 7, height: 7)
+                        .animation(.spring(duration: 0.3), value: heroPage)
+                }
+            }
         }
-        .buttonStyle(.plain)
     }
 
-    private var howItWorks: some View {
+    @ViewBuilder
+    private func heroImage(_ asset: String) -> some View {
+        if asset == "placeholder" {
+            // Placeholder until the 3D renders land in Assets.xcassets.
+            VStack(spacing: 16) {
+                Image(systemName: "dog.fill")
+                    .font(.system(size: 130))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .shadow(color: .black.opacity(0.3), radius: 30, y: 24)
+                Text("3D render coming soon")
+                    .font(.caption2)
+                    .foregroundStyle(PawTheme.inkTertiary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            Image(asset)
+                .resizable()
+                .scaledToFit()
+                .shadow(color: .black.opacity(0.35), radius: 34, y: 26)
+                .padding(.horizontal, 8)
+        }
+    }
+
+    // MARK: - Info
+
+    private var infoSection: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text(tr("home.how"))
-                .font(.headline)
+            HStack(alignment: .top) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Mira")
+                        .font(.system(size: 32, weight: .bold))
+                        .foregroundStyle(PawTheme.ink)
+                    Text(tr("home.subtitle"))
+                        .font(.subheadline)
+                        .foregroundStyle(PawTheme.inkSecondary)
+                }
+                Spacer()
+                VStack(alignment: .trailing, spacing: 4) {
+                    Text("HGH")
+                        .font(.system(size: 26, weight: .bold))
+                        .foregroundStyle(PawTheme.ink)
+                    Text("Terminal 4")
+                        .font(.caption)
+                        .foregroundStyle(PawTheme.inkSecondary)
+                }
+            }
 
-            howItWorksRow(number: 1, title: tr("home.step1t"), detail: tr("home.step1d"))
-            howItWorksRow(number: 2, title: tr("home.step2t"), detail: tr("home.step2d"))
-            howItWorksRow(number: 3, title: tr("home.step3t"), detail: tr("home.step3d"))
-        }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-    }
-
-    private func howItWorksRow(number: Int, title: String, detail: String) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Text("\(number)")
+            Text(tr("home.desc"))
                 .font(.subheadline)
-                .fontWeight(.bold)
-                .foregroundStyle(.white)
-                .frame(width: 26, height: 26)
-                .background(Color.accentColor, in: Circle())
+                .foregroundStyle(PawTheme.inkSecondary)
+                .lineSpacing(3)
 
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.semibold)
-                Text(detail)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+            HStack(spacing: 10) {
+                statChip(icon: "battery.75percent", value: "87%", label: tr("conn.battery"))
+                statChip(icon: "figure.walk", value: "4 km/h", label: tr("home.pace"))
+                statChip(icon: "globe", value: "EN·中文", label: tr("prof.language"))
             }
         }
     }
-}
 
-private struct UpcomingBookingCard: View {
-    let booking: Booking
-    let onCancel: () -> Void
+    private func statChip(icon: String, value: String, label: String) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Image(systemName: icon)
+                .font(.footnote)
+                .foregroundStyle(Color.accentColor)
+            Text(value)
+                .font(.subheadline.bold())
+                .foregroundStyle(PawTheme.ink)
+            Text(label)
+                .font(.caption2)
+                .foregroundStyle(PawTheme.inkTertiary)
+                .lineLimit(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .glassCard(corner: 18, padding: 12)
+    }
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 10) {
+    // MARK: - Upcoming booking
+
+    private func upcomingCard(_ booking: Booking) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
             HStack {
                 Label(tr("home.upcoming"), systemImage: "pawprint.fill")
-                    .font(.subheadline)
+                    .font(.caption.bold())
                     .foregroundStyle(Color.accentColor)
                 Spacer()
-                StatusBadge(text: tr("home.confirmed"), systemImage: "checkmark.circle.fill")
+                Text(booking.code)
+                    .font(.caption.monospaced())
+                    .foregroundStyle(PawTheme.inkSecondary)
             }
-
             Text(tr("home.waiting"))
                 .font(.headline)
-
-            VStack(alignment: .leading, spacing: 4) {
-                Text("\(booking.airport.city) · \(booking.terminal)")
-                Text(booking.date.formatted(date: .abbreviated, time: .shortened))
-                Text(booking.meetingPoint)
-            }
-            .font(.subheadline)
-            .foregroundStyle(.secondary)
+                .foregroundStyle(PawTheme.ink)
+            Text("\(booking.meetingPoint) · \(booking.date.formatted(date: .abbreviated, time: .shortened))")
+                .font(.caption)
+                .foregroundStyle(PawTheme.inkSecondary)
 
             HStack {
-                Text("\(tr("home.code")) \(booking.code)")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
                 Spacer()
-                Button(tr("home.cancel"), role: .destructive, action: onCancel)
-                    .font(.caption)
+                Button(tr("home.cancel"), role: .destructive) {
+                    appState.cancelBooking(booking)
+                }
+                .font(.caption)
+                .tint(.white)
             }
         }
-        .padding()
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16))
-        .overlay(
-            RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.accentColor.opacity(0.4), lineWidth: 1)
-        )
+        .glassCard()
+    }
+
+    // MARK: - Bottom CTA (reference style: square glass button + orange pill)
+
+    private var ctaBar: some View {
+        HStack(spacing: 14) {
+            Button {
+                appState.selectedTab = .chat
+            } label: {
+                Image(systemName: "bubble.left.and.bubble.right.fill")
+                    .font(.title3)
+                    .foregroundStyle(PawTheme.ink)
+                    .frame(width: 58, height: 58)
+                    .background(.white.opacity(0.13), in: RoundedRectangle(cornerRadius: 20))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 20)
+                            .stroke(.white.opacity(0.16), lineWidth: 1)
+                    )
+            }
+
+            Button {
+                draft = BookingDraft()
+                path = [.airport]
+            } label: {
+                HStack(spacing: 10) {
+                    Text(tr("home.bookCTA"))
+                        .font(.body.weight(.semibold))
+                    Image(systemName: "chevron.right.2")
+                        .font(.subheadline)
+                        .opacity(0.7)
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 58)
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 20))
+                .shadow(color: Color.accentColor.opacity(0.4), radius: 14, y: 6)
+            }
+        }
+        .padding(.horizontal, 22)
+        .padding(.top, 8)
+        .padding(.bottom, 6)
     }
 }
 
