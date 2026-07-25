@@ -125,16 +125,16 @@ struct HomeView: View {
             ZStack(alignment: .bottom) {
                 Ellipse()
                     .fill(Color.black.opacity(0.38))
-                    .frame(width: 230, height: 34)
-                    .blur(radius: 16)
-                    .offset(y: 6)
+                    .frame(width: 250, height: 32)
+                    .blur(radius: 14)
+                    .offset(y: -12)
 
                 Image(asset)
                     .resizable()
                     .scaledToFit()
                     .shadow(color: .black.opacity(0.18), radius: 24, y: 18)
                     .padding(.horizontal, 8)
-                    .padding(.bottom, 16)
+                    .padding(.bottom, 10)
             }
         }
     }

@@ -34,6 +34,7 @@ struct BookingStepScaffold<Content: View>: View {
         .scrollIndicators(.hidden)
         .background(PawTheme.backdrop.ignoresSafeArea())
         .environment(\.colorScheme, .dark)
+        .tint(Color("AccentColor"))
         .navigationTitle(tr("book.nav"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)

@@ -31,8 +31,12 @@ struct RootView: View {
                 }
                 .tag(AppState.Tab.profile)
         }
+        // Force the PawGuide orange as tint everywhere — some UIKit-backed
+        // controls (calendar, pickers) fall back to system blue otherwise.
+        .tint(Color("AccentColor"))
         .fullScreenCover(item: $appState.guidance) { session in
             GuidanceView(session: session)
+                .tint(Color("AccentColor"))
         }
     }
 }
