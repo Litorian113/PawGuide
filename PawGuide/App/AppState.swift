@@ -12,10 +12,6 @@ final class AppState {
 
     var selectedTab: Tab = .home
 
-    /// Hidden while a sub-screen (booking step, connection screen) is pushed,
-    /// so full-screen flows are never covered by the custom tab bar.
-    var isTabBarHidden = false
-
     var bookings: [Booking] = []
     var connectedRobot: Robot?
     var guidance: GuidanceSession?

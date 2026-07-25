@@ -29,10 +29,8 @@ struct HomeView: View {
             .navigationTitle("PawGuide")
             .navigationDestination(for: BookingStep.self) { step in
                 BookingStepView(step: step, draft: draft, path: $path)
+                    .toolbar(.hidden, for: .tabBar)
             }
-        }
-        .onChange(of: path) { _, newPath in
-            appState.isTabBarHidden = !newPath.isEmpty
         }
     }
 

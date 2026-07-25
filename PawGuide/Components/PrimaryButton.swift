@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Standard HIG-sized prominent button (uses the system large control size).
 struct PrimaryButton: View {
     let title: String
     var systemImage: String?
@@ -7,21 +8,21 @@ struct PrimaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 if let systemImage {
                     Image(systemName: systemImage)
                 }
                 Text(title)
-                    .fontWeight(.semibold)
             }
+            .font(.body.weight(.semibold))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
         }
         .buttonStyle(.borderedProminent)
         .controlSize(.large)
     }
 }
 
+/// Standard HIG-sized secondary (tinted) button.
 struct SecondaryButton: View {
     let title: String
     var systemImage: String?
@@ -29,15 +30,14 @@ struct SecondaryButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 8) {
+            HStack(spacing: 6) {
                 if let systemImage {
                     Image(systemName: systemImage)
                 }
                 Text(title)
-                    .fontWeight(.medium)
             }
+            .font(.body.weight(.medium))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, 10)
         }
         .buttonStyle(.bordered)
         .controlSize(.large)

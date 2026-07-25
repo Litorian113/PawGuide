@@ -21,10 +21,8 @@ struct ScannerView: View {
                     detectedRobot = nil
                     appState.selectedTab = .chat
                 }
+                .toolbar(.hidden, for: .tabBar)
             }
-        }
-        .onChange(of: detectedRobot) { _, robot in
-            appState.isTabBarHidden = robot != nil
         }
     }
 
