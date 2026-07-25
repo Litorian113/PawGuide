@@ -42,6 +42,18 @@ enum ArrivalMethod: String, CaseIterable, Identifiable, Hashable {
         case .walking: "figure.walk"
         }
     }
+
+    /// Short label for compact selection tiles.
+    var shortTitle: String {
+        switch self {
+        case .taxi: "Taxi / Car"
+        case .metro: "Metro"
+        case .train: "Train"
+        case .shuttle: "Shuttle"
+        case .connectingFlight: "Transfer"
+        case .walking: "Walking"
+        }
+    }
 }
 
 enum JourneyPreset: String, CaseIterable, Identifiable, Hashable {

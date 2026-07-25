@@ -5,55 +5,75 @@ struct PreferencesView: View {
     @Binding var path: [BookingStep]
 
     var body: some View {
-        List {
-            Section("Language") {
-                Picker("Preferred language", selection: $draft.language) {
+        BookingStepScaffold(
+            step: 5,
+            title: "How can Mira support you?",
+            subtitle: "Select as many as you like — Mira adapts to your pace and needs."
+        ) {
+            SectionLabel("Preferred language")
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
                     ForEach(BookingDraft.languages, id: \.self) { language in
-                        Text(language).tag(language)
+                        SelectChip(
+                            label: language,
+                            systemImage: "globe",
+                            isSelected: draft.language == language
+                        ) {
+                            draft.language = language
+                        }
                     }
                 }
             }
 
-            Section {
+            SectionLabel("Assistance")
+            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 ForEach(AssistancePreference.allCases) { preference in
-                    Button {
-                        if draft.preferences.contains(preference) {
-                            draft.preferences.remove(preference)
-                        } else {
-                            draft.preferences.insert(preference)
-                        }
-                    } label: {
-                        HStack {
-                            Label(preference.rawValue, systemImage: preference.systemImage)
-                                .foregroundStyle(.primary)
-                            Spacer()
-                            Image(systemName: draft.preferences.contains(preference)
-                                  ? "checkmark.circle.fill"
-                                  : "circle")
-                                .foregroundStyle(draft.preferences.contains(preference)
-                                                 ? Color.accentColor
-                                                 : Color.secondary.opacity(0.4))
-                        }
-                    }
+                    preferenceTile(preference)
                 }
-            } header: {
-                Text("How can Mira support you?")
-                    .font(.headline)
-                    .textCase(nil)
-            } footer: {
-                Text("Select as many as you like. Mira adapts to your pace and needs.")
-            }
-
-            Section {
-                PrimaryButton(title: "Review Booking") {
-                    path.append(.review)
-                }
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
             }
         }
-        .navigationTitle("Assistance")
-        .navigationBarTitleDisplayMode(.inline)
+        .bookingCTA("Review Booking", systemImage: "checkmark.seal") {
+            path.append(.review)
+        }
+    }
+
+    private func preferenceTile(_ preference: AssistancePreference) -> some View {
+        let isSelected = draft.preferences.contains(preference)
+        return Button {
+            if isSelected {
+                draft.preferences.remove(preference)
+            } else {
+                draft.preferences.insert(preference)
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: preference.systemImage)
+                        .font(.title3)
+                        .foregroundStyle(isSelected ? Color.accentColor : .secondary)
+                    Spacer()
+                    Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(isSelected ? Color.accentColor : Color(.systemGray4))
+                }
+                Text(preference.rawValue)
+                    .font(.caption)
+                    .fontWeight(isSelected ? .semibold : .regular)
+                    .foregroundStyle(.primary)
+                    .multilineTextAlignment(.leading)
+                    .lineLimit(2, reservesSpace: true)
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(
+                isSelected ? Color.accentColor.opacity(0.12) : Color(.secondarySystemGroupedBackground),
+                in: RoundedRectangle(cornerRadius: 16)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 16)
+                    .stroke(isSelected ? Color.accentColor : .clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(.plain)
     }
 }
 

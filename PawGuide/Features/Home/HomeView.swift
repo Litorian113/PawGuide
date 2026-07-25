@@ -37,15 +37,23 @@ struct HomeView: View {
     }
 
     private var header: some View {
-        VStack(spacing: 12) {
-            MiraAvatar(size: 84)
+        VStack(spacing: 14) {
+            MiraAvatar(size: 76)
+                .overlay(Circle().stroke(.white.opacity(0.55), lineWidth: 2))
+
             Text("Wherever you feel lost,\nMira guides the way.")
                 .font(.title3)
-                .fontWeight(.semibold)
+                .fontWeight(.bold)
+                .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
+
+            Text("Your robot guide dog at the airport")
+                .font(.caption)
+                .foregroundStyle(.white.opacity(0.85))
         }
         .frame(maxWidth: .infinity)
-        .padding(.top, 8)
+        .padding(.vertical, 28)
+        .background(LinearGradient.paw, in: RoundedRectangle(cornerRadius: 24))
     }
 
     private var bookCard: some View {
