@@ -37,7 +37,7 @@ extension View {
             .padding(.horizontal, 24)
             .padding(.top, 12)
             .padding(.bottom, 14)
-            .background(Color(red: 0.44, green: 0.425, blue: 0.41))
+            .background(Color(red: 0.32, green: 0.305, blue: 0.29))
             .overlay(alignment: .top) {
                 Rectangle()
                     .fill(.white.opacity(0.18))
@@ -60,8 +60,8 @@ enum PawTheme {
     /// Warm gray backdrop, lighter at the top like a photo studio sweep.
     static let backdrop = LinearGradient(
         colors: [
-            Color(red: 0.62, green: 0.605, blue: 0.585),
-            Color(red: 0.45, green: 0.435, blue: 0.42),
+            Color(red: 0.50, green: 0.485, blue: 0.465),
+            Color(red: 0.33, green: 0.315, blue: 0.30),
         ],
         startPoint: .top,
         endPoint: .bottom

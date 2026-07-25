@@ -10,7 +10,7 @@ struct PawGuideApp: App {
         // hairline, orange selection — consistent on every tab.
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor(red: 0.40, green: 0.385, blue: 0.37, alpha: 1)
+        appearance.backgroundColor = UIColor(red: 0.29, green: 0.275, blue: 0.26, alpha: 1)
         appearance.shadowColor = UIColor.white.withAlphaComponent(0.22)
 
         let accent = UIColor(named: "AccentColor") ?? .systemOrange
