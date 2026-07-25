@@ -120,11 +120,22 @@ struct HomeView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            Image(asset)
-                .resizable()
-                .scaledToFit()
-                .shadow(color: .black.opacity(0.35), radius: 34, y: 26)
-                .padding(.horizontal, 8)
+            // Render floating over a soft elliptical ground shadow,
+            // like the product shots in the reference design.
+            ZStack(alignment: .bottom) {
+                Ellipse()
+                    .fill(Color.black.opacity(0.38))
+                    .frame(width: 230, height: 34)
+                    .blur(radius: 16)
+                    .offset(y: 6)
+
+                Image(asset)
+                    .resizable()
+                    .scaledToFit()
+                    .shadow(color: .black.opacity(0.18), radius: 24, y: 18)
+                    .padding(.horizontal, 8)
+                    .padding(.bottom, 16)
+            }
         }
     }
 
@@ -251,8 +262,8 @@ struct HomeView: View {
             }
         }
         .padding(.horizontal, 22)
-        .padding(.top, 8)
-        .padding(.bottom, 6)
+        .padding(.top, 10)
+        .padding(.bottom, 22)
     }
 }
 
