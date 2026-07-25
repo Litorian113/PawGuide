@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Shared layout for every booking step: progress bar, big title,
 /// scrollable content — the CTA is pinned via `.bookingCTA(...)`.
+/// Studio-gray look: warm backdrop + dark-scheme components, so cards,
+/// pickers and fields render in calm dark grays automatically.
 struct BookingStepScaffold<Content: View>: View {
     let step: Int
     let title: String
@@ -10,25 +12,31 @@ struct BookingStepScaffold<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 26) {
                 StepProgressBar(current: step, total: 6)
+                    .padding(.top, 6)
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 8) {
                     Text(title)
                         .font(.title.bold())
+                        .foregroundStyle(PawTheme.ink)
                     Text(subtitle)
                         .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(PawTheme.inkSecondary)
                 }
 
                 content()
             }
-            .padding()
-            .padding(.bottom, 8)
+            .padding(.horizontal, 24)
+            .padding(.top, 8)
+            .padding(.bottom, 16)
         }
-        .background(Color(.systemGroupedBackground))
+        .scrollIndicators(.hidden)
+        .background(PawTheme.backdrop.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .navigationTitle(tr("book.nav"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .scrollDismissesKeyboard(.interactively)
     }
 }
@@ -38,11 +46,11 @@ struct StepProgressBar: View {
     let total: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 6) {
                 ForEach(1...total, id: \.self) { index in
                     Capsule()
-                        .fill(index <= current ? Color.accentColor : Color(.systemGray4))
+                        .fill(index <= current ? Color.accentColor : Color.white.opacity(0.22))
                         .frame(height: 4)
                 }
             }
@@ -51,7 +59,7 @@ struct StepProgressBar: View {
                  : "Step \(current) of \(total)")
                 .font(.caption2)
                 .fontWeight(.medium)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(PawTheme.inkTertiary)
         }
     }
 }
@@ -64,10 +72,12 @@ struct SectionLabel: View {
 
     var body: some View {
         Text(text)
-            .font(.footnote)
+            .font(.caption)
             .fontWeight(.semibold)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(PawTheme.inkTertiary)
             .textCase(.uppercase)
+            .kerning(0.8)
+            .padding(.top, 2)
     }
 }
 
@@ -89,13 +99,17 @@ struct SelectChip: View {
                     .font(.subheadline)
                     .fontWeight(isSelected ? .semibold : .regular)
             }
-            .padding(.horizontal, 14)
-            .padding(.vertical, 9)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
             .background(
-                isSelected ? Color.accentColor : Color(.secondarySystemGroupedBackground),
+                isSelected ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.white.opacity(0.12)),
                 in: Capsule()
             )
-            .foregroundStyle(isSelected ? .white : .primary)
+            .overlay(
+                Capsule()
+                    .stroke(isSelected ? Color.clear : Color.white.opacity(0.15), lineWidth: 1)
+            )
+            .foregroundStyle(.white)
         }
         .buttonStyle(.plain)
     }
@@ -106,7 +120,7 @@ struct DashedDivider: View {
     var body: some View {
         Line()
             .stroke(style: StrokeStyle(lineWidth: 1, dash: [6, 5]))
-            .foregroundStyle(Color(.systemGray4))
+            .foregroundStyle(Color.white.opacity(0.18))
             .frame(height: 1)
     }
 

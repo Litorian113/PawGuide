@@ -9,7 +9,8 @@ extension View {
             .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20))
     }
 
-    /// Pinned bottom call-to-action bar for booking steps.
+    /// Pinned bottom call-to-action bar for booking steps —
+    /// orange pill on the studio-gray backdrop, with a thin hairline.
     func bookingCTA(
         _ title: String,
         systemImage: String? = nil,
@@ -17,12 +18,31 @@ extension View {
         action: @escaping () -> Void
     ) -> some View {
         safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: title, systemImage: systemImage, action: action)
-                .disabled(disabled)
-                .opacity(disabled ? 0.4 : 1)
-                .padding(.horizontal)
-                .padding(.vertical, 10)
-                .background(.bar)
+            Button(action: action) {
+                HStack(spacing: 8) {
+                    if let systemImage {
+                        Image(systemName: systemImage)
+                    }
+                    Text(title)
+                        .font(.body.weight(.semibold))
+                }
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(Color.accentColor, in: RoundedRectangle(cornerRadius: 20))
+                .shadow(color: Color.accentColor.opacity(disabled ? 0 : 0.35), radius: 12, y: 5)
+            }
+            .disabled(disabled)
+            .opacity(disabled ? 0.4 : 1)
+            .padding(.horizontal, 24)
+            .padding(.top, 12)
+            .padding(.bottom, 14)
+            .background(Color(red: 0.44, green: 0.425, blue: 0.41))
+            .overlay(alignment: .top) {
+                Rectangle()
+                    .fill(.white.opacity(0.18))
+                    .frame(height: 0.7)
+            }
         }
     }
 }

@@ -41,17 +41,14 @@ struct BookingConfirmationView: View {
             }
             .padding()
         }
-        .background(Color(.systemGroupedBackground))
+        .background(PawTheme.backdrop.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
         .navigationTitle(tr("conf.title"))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbarColorScheme(.dark, for: .navigationBar)
         .navigationBarBackButtonHidden(true)
-        .safeAreaInset(edge: .bottom) {
-            PrimaryButton(title: tr("conf.done"), systemImage: "checkmark") {
-                path = []
-            }
-            .padding(.horizontal)
-            .padding(.vertical, 10)
-            .background(.bar)
+        .bookingCTA(tr("conf.done"), systemImage: "checkmark") {
+            path = []
         }
     }
 
