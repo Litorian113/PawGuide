@@ -17,10 +17,9 @@ struct SplashView: View {
 
     var body: some View {
         ZStack {
-            // Fully transparent backdrop — the landing page shows through
-            // while the paw animation plays on top. Blocks taps until done.
-            Color.clear
-                .contentShape(Rectangle())
+            // Opaque backdrop — the landing page stays hidden until the
+            // animation finishes, then a hard cut reveals it (no fade).
+            LinearGradient.paw
                 .ignoresSafeArea()
 
             VStack(spacing: 24) {
@@ -38,11 +37,11 @@ struct SplashView: View {
                 VStack(spacing: 8) {
                     Text("PawGuide")
                         .font(.system(size: 42, weight: .bold, design: .rounded))
-                        .foregroundStyle(Color.accentColor)
+                        .foregroundStyle(.white)
 
                     Text("Wherever you feel lost, Mira guides the way.")
                         .font(.footnote)
-                        .foregroundStyle(.secondary)
+                        .foregroundStyle(.white.opacity(0.85))
                 }
                 .opacity(titleOpacity)
                 .offset(y: titleOffset)
@@ -54,7 +53,7 @@ struct SplashView: View {
                     ForEach(0..<pawCount, id: \.self) { index in
                         Image(systemName: "pawprint.fill")
                             .font(.system(size: 18))
-                            .foregroundStyle(Color.accentColor.opacity(0.85))
+                            .foregroundStyle(.white.opacity(0.85))
                             .rotationEffect(.degrees(index.isMultiple(of: 2) ? -14 : 14))
                             .offset(y: index.isMultiple(of: 2) ? 4 : -4)
                             .opacity(index < visiblePaws ? 1 : 0)
