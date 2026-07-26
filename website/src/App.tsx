@@ -3,6 +3,8 @@ import {
   Accessibility,
   Brain,
   CalendarCheck,
+  ChevronLeft,
+  ChevronRight,
   CircleDot,
   Languages,
   MapPin,
@@ -10,19 +12,49 @@ import {
   PawPrint,
   Ticket,
   Volume2,
+  X,
   type LucideIcon,
 } from "lucide-react";
 
 const HEROES = ["/assets/mira-1.png", "/assets/mira-2.png", "/assets/mira-3.png"];
 
 const GALLERY = [
-  { src: "/assets/gallery/g1.jpg", alt: "Smart ring and Mira working together" },
-  { src: "/assets/gallery/g2.jpg", alt: "Mira studio portrait" },
-  { src: "/assets/gallery/g7.jpg", alt: "Mira prototype up close" },
-  { src: "/assets/gallery/g3.jpg", alt: "Whispering to the voice ring" },
-  { src: "/assets/gallery/g4.jpg", alt: "Mira waiting beside travelers at check-in" },
-  { src: "/assets/gallery/g5.jpg", alt: "Guiding a blind traveler through the terminal" },
-  { src: "/assets/gallery/g6.jpg", alt: "Scan to connect - QR code on Mira's back" },
+  {
+    src: "/assets/gallery/g5.jpg",
+    alt: "Mira guiding a blind traveler through the terminal",
+    caption: "Independence, on four legs",
+    featured: true,
+  },
+  {
+    src: "/assets/gallery/g1.jpg",
+    alt: "Smart ring and Mira working together",
+    caption: "Ring, cloud and dog in one loop",
+  },
+  {
+    src: "/assets/gallery/g4.jpg",
+    alt: "Mira waiting beside travelers at check-in",
+    caption: "She waits while you check in",
+  },
+  {
+    src: "/assets/gallery/g3.jpg",
+    alt: "Whispering to the voice ring",
+    caption: "Just whisper where you need to go",
+  },
+  {
+    src: "/assets/gallery/g2.jpg",
+    alt: "Mira studio portrait",
+    caption: "Mira · Unitree Go2",
+  },
+  {
+    src: "/assets/gallery/g7.jpg",
+    alt: "The real Mira prototype up close",
+    caption: "The real prototype",
+  },
+  {
+    src: "/assets/gallery/g6.jpg",
+    alt: "Scan to connect - QR code on Mira's back",
+    caption: "Scan to connect",
+  },
 ];
 
 interface Feature {
@@ -66,6 +98,7 @@ const FEATURES: Feature[] = [
 
 export default function App() {
   const [slide, setSlide] = useState(0);
+  const [lightbox, setLightbox] = useState<number | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -73,6 +106,31 @@ export default function App() {
     }, 4500);
     return () => clearInterval(timer);
   }, []);
+
+  // Arrow keys / Escape drive the lightbox; body scroll locks while open.
+  useEffect(() => {
+    if (lightbox === null) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setLightbox(null);
+      if (event.key === "ArrowRight") {
+        setLightbox((current) => ((current ?? 0) + 1) % GALLERY.length);
+      }
+      if (event.key === "ArrowLeft") {
+        setLightbox((current) => ((current ?? 0) - 1 + GALLERY.length) % GALLERY.length);
+      }
+    };
+
+    window.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [lightbox]);
+
+  const step = (delta: number) =>
+    setLightbox((current) => ((current ?? 0) + delta + GALLERY.length) % GALLERY.length);
 
   return (
     <div className="page">
@@ -198,14 +256,65 @@ export default function App() {
       {/* Gallery */}
       <section className="gallery">
         <h2>Mira in the wild</h2>
+        <p className="features-lede">Click any image to view it full screen.</p>
         <div className="gallery-grid">
-          {GALLERY.map((image) => (
-            <figure key={image.src} className="gallery-item">
+          {GALLERY.map((image, index) => (
+            <figure
+              key={image.src}
+              className={`gallery-item ${image.featured ? "featured" : ""}`}
+              onClick={() => setLightbox(index)}
+            >
               <img src={image.src} alt={image.alt} loading="lazy" />
+              <figcaption>{image.caption}</figcaption>
             </figure>
           ))}
         </div>
       </section>
+
+      {/* Lightbox */}
+      {lightbox !== null && (
+        <div className="lightbox" onClick={() => setLightbox(null)}>
+          <button
+            className="lb-close"
+            onClick={() => setLightbox(null)}
+            aria-label="Close"
+          >
+            <X size={30} />
+          </button>
+
+          <button
+            className="lb-nav lb-prev"
+            onClick={(event) => {
+              event.stopPropagation();
+              step(-1);
+            }}
+            aria-label="Previous image"
+          >
+            <ChevronLeft size={40} />
+          </button>
+
+          <figure className="lb-stage" onClick={(event) => event.stopPropagation()}>
+            <img src={GALLERY[lightbox].src} alt={GALLERY[lightbox].alt} />
+            <figcaption>
+              <span>{GALLERY[lightbox].caption}</span>
+              <span className="lb-count">
+                {lightbox + 1} / {GALLERY.length}
+              </span>
+            </figcaption>
+          </figure>
+
+          <button
+            className="lb-nav lb-next"
+            onClick={(event) => {
+              event.stopPropagation();
+              step(1);
+            }}
+            aria-label="Next image"
+          >
+            <ChevronRight size={40} />
+          </button>
+        </div>
+      )}
 
       {/* Footer */}
       <footer className="footer">
