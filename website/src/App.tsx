@@ -3,17 +3,27 @@ import {
   Accessibility,
   Brain,
   CalendarCheck,
+  CircleDot,
   Languages,
   MapPin,
   Mic,
   PawPrint,
-  QrCode,
   Ticket,
   Volume2,
   type LucideIcon,
 } from "lucide-react";
 
 const HEROES = ["/assets/mira-1.png", "/assets/mira-2.png", "/assets/mira-3.png"];
+
+const GALLERY = [
+  { src: "/assets/gallery/g1.jpg", alt: "Smart ring and Mira working together" },
+  { src: "/assets/gallery/g2.jpg", alt: "Mira studio portrait" },
+  { src: "/assets/gallery/g7.jpg", alt: "Mira prototype up close" },
+  { src: "/assets/gallery/g3.jpg", alt: "Whispering to the voice ring" },
+  { src: "/assets/gallery/g4.jpg", alt: "Mira waiting beside travelers at check-in" },
+  { src: "/assets/gallery/g5.jpg", alt: "Guiding a blind traveler through the terminal" },
+  { src: "/assets/gallery/g6.jpg", alt: "Scan to connect - QR code on Mira's back" },
+];
 
 interface Feature {
   icon: LucideIcon;
@@ -151,13 +161,14 @@ export default function App() {
 
           <article className="way-card">
             <div className="way-icon">
-              <QrCode size={38} />
+              <CircleDot size={38} />
             </div>
-            <h3>Scan &amp; go</h3>
+            <h3>Take the ring &amp; go</h3>
             <p>
-              Already at the airport? Find a Mira, scan the QR code on her back
-              and you're connected — no account, no friction. Say where you
-              want to go. Out loud. She answers and walks you there.
+              Already at the airport? Take the voice ring and just start
+              walking — the moment you lift it, Mira greets you. Hold the
+              button, say where you want to go, and she's on her way. No QR
+              code, no phone, no friction.
             </p>
             <p className="way-quote">“Check-in Area D it is — follow me!”</p>
           </article>
@@ -180,6 +191,18 @@ export default function App() {
               <h3>{feature.title}</h3>
               <p>{feature.text}</p>
             </article>
+          ))}
+        </div>
+      </section>
+
+      {/* Gallery */}
+      <section className="gallery">
+        <h2>Mira in the wild</h2>
+        <div className="gallery-grid">
+          {GALLERY.map((image) => (
+            <figure key={image.src} className="gallery-item">
+              <img src={image.src} alt={image.alt} loading="lazy" />
+            </figure>
           ))}
         </div>
       </section>
