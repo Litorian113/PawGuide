@@ -66,6 +66,13 @@ body {
   padding: 10px 20px;
   font-size: 0.95rem;
   color: var(--ink-70);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip-icon {
+  color: var(--accent);
 }
 
 /* ---------- Hero ---------- */
@@ -224,7 +231,7 @@ body {
 }
 
 .way-icon {
-  font-size: 2.4rem;
+  color: var(--accent);
   margin-bottom: 20px;
 }
 
@@ -275,7 +282,7 @@ body {
 }
 
 .feature-icon {
-  font-size: 1.9rem;
+  color: var(--accent);
   margin-bottom: 16px;
 }
 
@@ -315,6 +322,10 @@ body {
   margin-top: 12px;
   color: var(--ink-45);
   font-size: 0.95rem;
+}
+
+.footer-paw {
+  vertical-align: -4px;
 }
 
 /* ---------- Responsive ---------- */

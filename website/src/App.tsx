@@ -1,35 +1,54 @@
 import { useEffect, useState } from "react";
+import {
+  Accessibility,
+  Brain,
+  CalendarCheck,
+  Languages,
+  MapPin,
+  Mic,
+  PawPrint,
+  QrCode,
+  Ticket,
+  Volume2,
+  type LucideIcon,
+} from "lucide-react";
 
 const HEROES = ["/assets/mira-1.png", "/assets/mira-2.png", "/assets/mira-3.png"];
 
-const FEATURES = [
+interface Feature {
+  icon: LucideIcon;
+  title: string;
+  text: string;
+}
+
+const FEATURES: Feature[] = [
   {
-    icon: "🗣️",
+    icon: Languages,
     title: "Speak any way you like",
     text: "Talk or type in English or 中文 — Mira hears which language you speak and answers in it, out loud.",
   },
   {
-    icon: "💍",
+    icon: Mic,
     title: "Zilo voice ring",
     text: "Lift the ring off its charger and Mira greets you. Hold the button, whisper where you want to go — completely phone-free.",
   },
   {
-    icon: "🔊",
+    icon: Volume2,
     title: "A voice on four legs",
     text: "Mira's answers play through the speaker she carries on her back. You talk to the dog — the dog talks back.",
   },
   {
-    icon: "🧠",
+    icon: Brain,
     title: "A real personality",
     text: "Claude-powered charm: she banters on the walk, remembers your journey and switches destinations mid-way.",
   },
   {
-    icon: "♿️",
+    icon: Accessibility,
     title: "Accessibility first",
     text: "Slower pace, step-free routes, spoken instructions, high contrast — booked in advance, honored on arrival.",
   },
   {
-    icon: "🎫",
+    icon: Ticket,
     title: "A ticket, not a form",
     text: "Booking Mira feels like booking a seat: calendar, entrance, journey scope — sealed with a scannable QR ticket.",
   },
@@ -53,7 +72,10 @@ export default function App() {
           <img src="/assets/icon.png" alt="PawGuide" className="brand-icon" />
           <span className="brand-name">PawGuide</span>
         </div>
-        <span className="chip">🇨🇳 Hangzhou Xiaoshan · HGH · Terminal 4</span>
+        <span className="chip">
+          <MapPin size={16} className="chip-icon" />
+          Hangzhou Xiaoshan · HGH · Terminal 4
+        </span>
       </header>
 
       {/* Hero */}
@@ -115,7 +137,9 @@ export default function App() {
         <h2>Two ways to never be lost</h2>
         <div className="ways-grid">
           <article className="way-card">
-            <div className="way-icon">📅</div>
+            <div className="way-icon">
+              <CalendarCheck size={38} />
+            </div>
             <h3>Book from home</h3>
             <p>
               Pick your airport, your arrival time and the exact entrance where
@@ -126,7 +150,9 @@ export default function App() {
           </article>
 
           <article className="way-card">
-            <div className="way-icon">📷</div>
+            <div className="way-icon">
+              <QrCode size={38} />
+            </div>
             <h3>Scan &amp; go</h3>
             <p>
               Already at the airport? Find a Mira, scan the QR code on her back
@@ -148,7 +174,9 @@ export default function App() {
         <div className="features-grid">
           {FEATURES.map((feature) => (
             <article key={feature.title} className="feature-card">
-              <div className="feature-icon">{feature.icon}</div>
+              <div className="feature-icon">
+                <feature.icon size={28} />
+              </div>
               <h3>{feature.title}</h3>
               <p>{feature.text}</p>
             </article>
@@ -160,7 +188,8 @@ export default function App() {
       <footer className="footer">
         <img src="/assets/icon.png" alt="" className="footer-icon" />
         <p className="footer-tagline">
-          You don't need to find your way alone. <span className="accent">🐾</span>
+          You don't need to find your way alone.{" "}
+          <PawPrint size={26} className="accent footer-paw" />
         </p>
         <p className="footer-note">PawGuide · AdventureX Hackathon 2026</p>
       </footer>
