@@ -43,7 +43,7 @@ struct ProfileView: View {
                                 ? tr("prof.ringOn")
                                 : tr("prof.ring"),
                             isConnected: appState.ring.state == .connected,
-                            trailing: appState.ring.batteryPercent.map { "\($0)%" }
+                            trailing: ringTrailing
                         )
 
                         deviceRow(
@@ -112,6 +112,19 @@ struct ProfileView: View {
                 appState.devices.refresh()
             }
         }
+    }
+
+    /// Ring status: live BLE-ranged distance to the dog + battery.
+    private var ringTrailing: String? {
+        guard appState.ring.state == .connected else { return nil }
+        var parts: [String] = []
+        if let distance = appState.ring.estimatedDistance {
+            parts.append(String(format: "≈%.1f m", distance))
+        }
+        if let battery = appState.ring.batteryPercent {
+            parts.append("\(battery)%")
+        }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
     /// Native output picker: tap to route Mira's voice to headphones,

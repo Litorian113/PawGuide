@@ -29,6 +29,29 @@ final class RingSessionService: NSObject {
     var isProcessingClip = false
     var isCharging = false
 
+    // MARK: Follow distance (BLE ranging)
+
+    /// Estimated ring distance in meters, derived from the smoothed BLE
+    /// RSSI via a log-distance path-loss model (iBeacon-style ranging).
+    var estimatedDistance: Double?
+    /// False while the traveler has drifted beyond the follow limit.
+    var travelerIsClose = true
+
+    /// Mira holds position when the traveler falls further behind than this.
+    static let followDistanceLimit: Double = 2.0
+    /// …and resumes once they are back inside this radius (hysteresis gap
+    /// so she doesn't stutter at the boundary).
+    static let resumeDistance: Double = 1.5
+    /// Calibrated RSSI at 1 m for the ring's radio.
+    private static let txPowerAt1m: Double = -59
+    /// Path-loss exponent for indoor/terminal environments.
+    private static let pathLossExponent: Double = 2.2
+
+    private var recentRSSI: [Int] = []
+    private var farSamples = 0
+    private var nearSamples = 0
+    private var rssiTimer: Timer?
+
     /// Greet only once per "taken off the charger" event.
     private var didGreetSinceUnplug = false
     private var infoPollTimer: Timer?
@@ -157,6 +180,91 @@ final class RingSessionService: NSObject {
                 self.triggerGreeting(auto: true)
             }
         }
+    }
+
+    // MARK: - Follow distance (ring ↔ dog ranging)
+
+    /// Read the ring's RSSI once a second while connected. The reading is
+    /// median-of-five smoothed before it enters the distance model, since
+    /// single RSSI samples jump ±6 dB when the hand moves.
+    private func startRSSIPolling() {
+        rssiTimer?.invalidate()
+        rssiTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
+            Task { @MainActor in
+                guard let self, self.state == .connected else { return }
+                self.peripheral?.readRSSI()
+            }
+        }
+    }
+
+    private func stopRSSIPolling() {
+        rssiTimer?.invalidate()
+        rssiTimer = nil
+        recentRSSI.removeAll()
+        farSamples = 0
+        nearSamples = 0
+        estimatedDistance = nil
+        travelerIsClose = true
+    }
+
+    /// Log-distance path-loss model: d = 10^((P₁ₘ − RSSI) / (10·n)).
+    /// Coarse by nature (bodies attenuate 2.4 GHz), but with smoothing and
+    /// hysteresis it is reliable at the 2 m follow threshold.
+    private func processRSSI(_ rssi: Int) {
+        guard rssi < 0, rssi != 127 else { return } // 127 = invalid reading
+
+        recentRSSI.append(rssi)
+        if recentRSSI.count > 5 { recentRSSI.removeFirst() }
+        let smoothed = Double(recentRSSI.sorted()[recentRSSI.count / 2]) // median
+
+        let distance = pow(10, (Self.txPowerAt1m - smoothed) / (10 * Self.pathLossExponent))
+        estimatedDistance = distance
+
+        // Debounced state machine: 3 consecutive far samples to hold,
+        // 2 consecutive near samples to resume.
+        if distance > Self.followDistanceLimit {
+            farSamples += 1
+            nearSamples = 0
+            if farSamples >= 3 && travelerIsClose {
+                travelerIsClose = false
+                travelerDriftedBehind(at: distance)
+            }
+        } else if distance < Self.resumeDistance {
+            nearSamples += 1
+            farSamples = 0
+            if nearSamples >= 2 && !travelerIsClose {
+                travelerIsClose = true
+                travelerCaughtUp()
+            }
+        } else {
+            // Inside the hysteresis band — keep the current state.
+            farSamples = 0
+            nearSamples = 0
+        }
+    }
+
+    /// Traveler fell behind the follow limit: the dog holds position and,
+    /// during active guidance, the route pauses until they catch up.
+    private func travelerDriftedBehind(at distance: Double) {
+        print(String(format: "RingSession: traveler out of range (%.1f m) — holding", distance))
+        RobotMotionController.shared.hold()
+
+        guard let guidance = appState?.guidance, !guidance.didArrive, !guidance.isPaused else { return }
+        guidance.isPaused = true
+        voice.speak(UserStore.shared.language == .zh
+            ? "你落后了一点——我在这里等你。"
+            : "You're a little behind — I'll wait right here for you.")
+    }
+
+    private func travelerCaughtUp() {
+        print("RingSession: traveler back in range — resuming")
+        RobotMotionController.shared.resume()
+
+        guard let guidance = appState?.guidance, !guidance.didArrive, guidance.isPaused else { return }
+        guidance.isPaused = false
+        voice.speak(UserStore.shared.language == .zh
+            ? "你来啦！我们继续走吧。"
+            : "There you are! Let's keep going.")
     }
 
     /// Poll system info while connected so we see charging transitions
@@ -409,6 +517,7 @@ extension RingSessionService: CBCentralManagerDelegate, CBPeripheralDelegate {
         clipFileIndex = nil
         clipBuffer.removeAll()
         stopInfoPolling()
+        stopRSSIPolling()
         if central.state == .poweredOn { startScan() }
     }
 
@@ -442,8 +551,14 @@ extension RingSessionService: CBCentralManagerDelegate, CBPeripheralDelegate {
             print("RingSession: connected to ring")
             send(command: RingProtocol.Command.systemInfoRequest.rawValue)
             startInfoPolling()
+            startRSSIPolling()
             scheduleConnectionGreeting()
         }
+    }
+
+    func peripheral(_ peripheral: CBPeripheral, didReadRSSI RSSI: NSNumber, error: Error?) {
+        guard error == nil else { return }
+        processRSSI(RSSI.intValue)
     }
 
     func peripheral(
