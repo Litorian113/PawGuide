@@ -34,6 +34,14 @@ final class RobotMotionController {
         send("sport_mode/continue")
     }
 
+    /// Session over (ring docked back on its charger): return to the
+    /// waiting spot at the terminal entrance for the next traveler.
+    /// Maps to the X5 gateway's reviewed `home` command.
+    func returnHome() {
+        isHolding = false
+        send("gateway/home")
+    }
+
     private func send(_ command: String) {
         // TODO(production): dispatch over the Go2 control channel.
         print("RobotMotion: \(command)")

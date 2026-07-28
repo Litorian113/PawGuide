@@ -140,12 +140,20 @@ final class RingSessionService: NSObject {
         // through the speaker on the dog.
         let charging = body[body.index(body.startIndex, offsetBy: cursor + 2)] == 1
         print("RingSession: systemInfo battery=\(batteryPercent ?? -1)% charging=\(charging)")
+
+        // The ring's charging state is the session switch:
+        // lifted off the charger → the encounter starts (Mira greets);
+        // docked back on it → the session ends and Mira returns to her
+        // waiting spot at the terminal entrance.
         if isCharging && !charging && !didGreetSinceUnplug {
             didGreetSinceUnplug = true
             triggerGreeting(auto: true)
         }
-        if charging {
+        if !isCharging && charging {
             didGreetSinceUnplug = false
+            print("RingSession: ring docked — session over, returning home")
+            appState?.endGuidance()
+            RobotMotionController.shared.returnHome()
         }
         isCharging = charging
     }
